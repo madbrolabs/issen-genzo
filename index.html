@@ -6229,7 +6229,7 @@ async function ranking(shu='dan',modoru){
   const v=await tanomu('juni',{shu,kagi:db.kagi});if(!a.isConnected)return
   watashi.innerHTML=v.watashi?'<b>あなたは '+v.watashi+' 位</b>':''
   // 前の住所で出した自己最多は、一度だけそのまま出せる。
-  if(shu==='hate'&&db.hate>(db.mei?.hate||0)&&!db.hateDashita&&(location.hostname.endsWith('.ts.net')||window.ISSEN_TAMESHI)){const n=document.createElement('nav');watashi.after(n);button(n,'自己最多 '+db.hate+' 人を出す',()=>hateDasu({nin:min(3000,db.hate),ten:0,mukashi:true}),'main')}
+  if(shu==='hate'&&db.hate>(db.mei?.hate||0)&&!db.hateDashita&&(location.hostname.endsWith('.ts.net')||window.ISSEN_TAMESHI)){const n=document.createElement('nav');watashi.after(n);const nin=min(1500,db.hate);button(n,'自己最多 '+nin+' 人を出す',()=>hateDasu({nin,ten:0,mukashi:true}),'main')}
   const nokori=shu==='hate'&&hateNokori();if(nokori){const n=document.createElement('nav');watashi.after(n);button(n,nokori.nin+' 人斬りを出す',()=>hateDasu(nokori),'main')}
   out.textContent=v.juni.length?'':'まだだれもいません。一番乗りをどうぞ。'
   v.juni.forEach((c,i)=>line(i,c.name,shu==='dan'?c.dan+' '+c.ten:c.hate+'人',()=>miruFuda(c,()=>ranking(shu))).classList.toggle('jibun',c.id===db.mei?.id))
