@@ -1,7 +1,7 @@
 <!doctype html><html lang="ja"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no,viewport-fit=cover"><title>一閃　源蔵旅日記</title><meta name="description" content="触れて、払って、一閃で斬る。若き日の源蔵の剣の旅と、全国の剣士との居合の勝負。スマホのブラウザですぐ遊べます。"><link rel="canonical" href="https://madbrolabs.github.io/issen-genzo/"><meta property="og:type" content="website"><meta property="og:title" content="一閃　源蔵旅日記"><meta property="og:description" content="触れて、払って、一閃で斬る。若き日の源蔵の剣の旅と、全国の剣士との居合の勝負。スマホのブラウザですぐ遊べます。"><meta property="og:url" content="https://madbrolabs.github.io/issen-genzo/"><meta property="og:image" content="https://madbrolabs.github.io/issen-genzo/shoukai.jpg"><meta name="twitter:card" content="summary_large_image"><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="sozai/shirushi180.png"><link rel="icon" href="sozai/shirushi192.png"><meta name="theme-color" content="#10151c"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="源蔵旅日記">
 <style>
-@font-face{font-family:f;src:url(ji/fude.woff2?rev=c49d0a7c);font-display:swap}
-@font-face{font-family:h;src:url(ji/honbun.woff2?rev=94c3428a);font-display:swap}
+@font-face{font-family:f;src:url(ji/fude.woff2?rev=93d4a7ef);font-display:swap}
+@font-face{font-family:h;src:url(ji/honbun.woff2?rev=b0acaf54);font-display:swap}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 body{margin:0;display:grid;place-items:center;background:#10151c url(sozai/nuno.webp);height:100dvh;color:#261c17;font:16px h,serif;overflow:hidden;user-select:none;-webkit-user-select:none;overscroll-behavior:none}
 main{position:relative;overflow:hidden;width:min(100vw,61dvh,540px);height:min(100dvh,241vw,1300px);box-shadow:0 0 60px #07090d;container-type:size}
@@ -3232,7 +3232,18 @@ function stayHere(){if(stayed)return;stayed=true;try{history.pushState({issen:1}
 window.addEventListener('popstate',()=>{if(!stayed)return;stayed=false;if(Taisen.modoru())return;if($('#pause')&&!paused)pause();else if(state!=='title'&&!$('#pause'))title()})
 function nav(el,items,cols=false){let n=document.createElement('nav');n.className=cols?'cols':'';el.append(n);for(let i of items)if(i)button(n,...i);return n}
 function paper(title,text='',center=false){ui.querySelector('section')?.remove();let s=document.createElement('section');s.innerHTML=(title?'<h1>'+title+'</h1>':'')+text;s.className=center?'center':'';ui.append(s);return s}
-function teach(k,fn){if(trial||!opt.help||db.known[k])return fn();paused=true;hand=null;let s=paper('天の声',lessons[k]);nav(s,[['心得た',()=>{db.known[k]=1;save();s.remove();paused=false;fn();if(state==='road'&&en.some(e=>e.active&&Number.isFinite(e.span))||state==='boss'&&(Tachi.list().length||Shukou.list().length))kamae()},'main']])}
+// 教えは三通り：止めて出す・止めずに出す（opt.tome=false）・なし（opt.help=false）。一度終わりまで旅した人には、選んでいなければ止めない。
+const tomeru=()=>opt.tome??!db.clear
+function teach(k,fn){
+ if(trial||!opt.help||db.known[k])return fn()
+ const oboeru=()=>{db.known[k]=1;save()}
+ if(!tomeru()){oboeru();fn();return oshie(lessons[k])}
+ paused=true;hand=null
+ const s=paper('天の声',lessons[k]),modoru=()=>{oboeru();s.remove();paused=false;fn();if(state==='road'&&en.some(e=>e.active&&Number.isFinite(e.span))||state==='boss'&&(Tachi.list().length||Shukou.list().length))kamae()}
+ nav(s,[['心得た',modoru,'main'],['次からは止めない',()=>{opt.tome=false;modoru();if(!paused)oshie('これからの教えは、止めずにここへ出します。「設定」で戻せます。')}]])
+}
+// 戦いを止めない教え。「！」の来ない上の空きに、読める間だけ出す。
+function oshie(text){if(state==='keiko')text=text.split('。').slice(0,2).join('。')+'。';fx=fx.filter(e=>e.k!=='oshie');effect('oshie',M,0,state==='keiko'?999:2.4+text.length*.065,{text})}
 // 戦いを止めない短い教え。下に二秒だけ出す。
 function hint(k,text,y=.79){if(trial||!opt.help||db.known[k])return;db.known[k]=1;save();fx=fx.filter(e=>e.k!=='say');effect('say',M,H*y,2.1,{text})}
 function newrun(i=0,mode='hon'){p={i,mode,days:0,hurt:0,stock:i>=3?3:0,score:0,times:[],step:'story',phase:0,used:false,damaged:false,art:false,visited:false,cores:0,marks:[],fresh:true};side=false;save();startChapter()}
@@ -3390,7 +3401,7 @@ function help(back){const page=(name,keys)=>'<h2>'+name+'</h2>'+keys.split(' ').
 
 function settings(back){
  let a=paper('設定','',true)
- const toggles={story:['話あり','話なし（戦いだけ）'],help:['天の声　あり','天の声　なし'],sound:['音　あり','音　なし'],vibe:['振動　あり','振動　なし'],soft:['光と揺れ　弱','光と揺れ　通常']}
+ const toggles={story:['話あり','話なし（戦いだけ）'],sound:['音　あり','音　なし'],vibe:['振動　あり','振動　なし'],soft:['光と揺れ　弱','光と揺れ　通常']}
  let top=document.createElement('div');a.append(top)
  function toggle(k){
   let b=button(top,toggles[k][+!opt[k]],()=>{
@@ -3401,7 +3412,10 @@ function settings(back){
   b.setAttribute('aria-pressed',opt[k]);return b
  }
  top.className='toggles'
- toggle('story');toggle('help');if(navigator.vibrate)toggle('vibe');toggle('soft');toggle('sound')
+ toggle('story')
+ const oshieNa=()=>!opt.help?'教え　なし':tomeru()?'教え　止めて出す':'教え　止めずに出す'
+ const kyou=button(top,oshieNa(),()=>{if(!opt.help){opt.help=true;opt.tome=true}else if(tomeru())opt.tome=false;else opt.help=false;kyou.textContent=oshieNa();kyou.setAttribute('aria-pressed',opt.help);save()});kyou.setAttribute('aria-pressed',opt.help)
+ if(navigator.vibrate)toggle('vibe');toggle('soft');toggle('sound')
  for(let [id,name,val] of [['music','音楽',78],['foley','効果音',90]]){
   let r=document.createElement('label');r.className='volume';a.append(r)
   let s=document.createElement('input'),num=document.createElement('output')
@@ -6093,10 +6107,20 @@ function fillTag(e,u){
  },fade)
 }
 
+// 止めない教えの札。字の幅で折り、句読点を行の頭に置かない。
+function oshieKaku(e){
+ if(!e.gyou){
+  g.font='16px h,serif';e.gyou=[''];let n=0
+  for(const c of e.text){if(g.measureText(e.gyou[n]+c).width>332&&!'、。」』！？）'.includes(c))e.gyou[++n]='';e.gyou[n]+=c}
+ }
+ const h=e.gyou.length*22+18,y=state==='keiko'?H*.73:max(108,H*.15)+safeTop+h/2,k=min(ease(e.a*5),cl((e.life-e.a)*2.5))
+ local(M,y,0,()=>{box(-184,-h/2,368,h,'#10131de6');line(-184,-h/2,184,-h/2,gold,1.4);line(-184,h/2,184,h/2,gold,1.4);e.gyou.forEach((s,i)=>txt(s,0,(i-(e.gyou.length-1)/2)*22,16,white,'h'))},k)
+}
 function effects(){for(let e of fx){let {x,y,a,k}=e,u=a/e.life
  contact(e,u)
  if(Shukou.paintFx(e,u))continue
  if(k==='wide'){fillTag(e,u);continue}
+ if(k==='oshie'){oshieKaku(e);continue}
  local(x,y,0,()=>{
  if(k==='spark'){let X=e.vx*a,Y=e.vy*a+460*a*a;line(X,Y,X+e.vx*.043,Y+e.vy*.043,e.i%3?gold:white,3*(1-u))}
  if(k==='cut'){if(e.reach>=350)arc3d(0,0,e.angle,u,e.r);slash(0,0,e.angle,u,e.r,e.reach)}
