@@ -1,8 +1,9 @@
-<!doctype html><html lang="ja"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no,viewport-fit=cover"><title>一閃　源蔵旅日記</title><meta name="description" content="触れて、払って、一閃で斬る。若き日の源蔵の剣の旅と、全国の剣士との居合の勝負。スマホのブラウザですぐ遊べます。"><link rel="canonical" href="https://madbrolabs.github.io/issen-genzo/"><meta property="og:type" content="website"><meta property="og:title" content="一閃　源蔵旅日記"><meta property="og:description" content="触れて、払って、一閃で斬る。若き日の源蔵の剣の旅と、全国の剣士との居合の勝負。スマホのブラウザですぐ遊べます。"><meta property="og:url" content="https://madbrolabs.github.io/issen-genzo/"><meta property="og:image" content="https://madbrolabs.github.io/issen-genzo/shoukai.jpg"><meta name="twitter:card" content="summary_large_image"><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="sozai/shirushi180.png"><link rel="icon" href="sozai/shirushi192.png"><meta name="theme-color" content="#10151c"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="源蔵旅日記">
+<!doctype html><html lang="ja"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no,viewport-fit=cover"><title>一閃　源蔵旅日記</title><meta name="description" content="触れて、払って、一閃で斬る。若き日の源蔵の剣の旅と、全国の剣士との居合の勝負。スマホのブラウザですぐ遊べます。"><link rel="canonical" href="https://madbrolabs.github.io/issen-genzo/"><meta property="og:type" content="website"><meta property="og:title" content="一閃　源蔵旅日記"><meta property="og:description" content="触れて、払って、一閃で斬る。若き日の源蔵の剣の旅と、全国の剣士との居合の勝負。スマホのブラウザですぐ遊べます。"><meta property="og:url" content="https://madbrolabs.github.io/issen-genzo/"><meta property="og:image" content="https://madbrolabs.github.io/issen-genzo/shoukai_iai.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="sozai/shirushi180.png"><link rel="icon" href="sozai/shirushi192.png"><meta name="theme-color" content="#10151c"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="源蔵旅日記">
 <style>
-@font-face{font-family:f;src:url(ji/fude.woff2?rev=158081da);font-display:swap}
-@font-face{font-family:h;src:url(ji/honbun.woff2?rev=de328ddf);font-display:swap}
+@font-face{font-family:f;src:url(ji/fude.woff2?rev=74a24beb);font-display:swap}
+@font-face{font-family:h;src:url(ji/honbun.woff2?rev=b133bf4a);font-display:swap}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 body{margin:0;display:grid;place-items:center;background:#10151c url(sozai/nuno.webp);height:100dvh;color:#261c17;font:16px h,serif;overflow:hidden;user-select:none;-webkit-user-select:none;overscroll-behavior:none}
 main{position:relative;overflow:hidden;width:min(100vw,61dvh,540px);height:min(100dvh,241vw,1300px);box-shadow:0 0 60px #07090d;container-type:size}
 canvas,#ui{position:absolute;inset:0;width:100%;height:100%;touch-action:none}
@@ -11,6 +12,7 @@ section,button{pointer-events:auto}
 section{width:93%;padding:5cqw 6cqw;background:#eadbbd url(sozai/kami.webp) center/cover;box-shadow:0 4px 20px #140e0bb0;line-height:1.68;overflow:auto;max-height:90%;touch-action:pan-y;overscroll-behavior:contain;border-block:3px solid #87623b}
 section.center{margin:auto 0;max-height:83%}
 h1,h2,p{margin:0 0 2.3cqw}h1,h2{font:7.1cqw f;color:#8d2919;line-height:1.25}h2{font-size:5.4cqw;margin-top:3cqw}small{font-size:3.6cqw}b{color:#972e1d}
+.misefuda{display:block;width:min(100%,43cqh);margin:0 auto 1.5cqw;-webkit-touch-callout:default;-webkit-user-select:auto;user-select:auto}.misefuda+p{text-align:center;margin:0}
 button{border:0;border-radius:0;background:#45301e url(sozai/ita.webp) center/100% 100%;color:#fff2cf;font:5.3cqw f,serif;height:13cqw;padding:0 2cqw;cursor:pointer;min-width:0;width:100%;text-shadow:0 1px 2px black;touch-action:manipulation}
 button.main{color:#391a0d;background:#cd9d64 url(sozai/ita_hi.webp) center/100% 100%;text-shadow:0 1px #ffe3aa;font-size:6cqw}
 button:active{transform:translateY(2px);filter:brightness(.8)}
@@ -3331,13 +3333,18 @@ let trial='',turntable=null
 function title(){
  p=null;trial=motsu='';recalling=false;turntable=null;en=[];queue=[];boss=null;practice=side=false;go('title')
  let a=paper('');a.id='menu';warmFor(db.run?.i??0)
- if(db.run)nav(a,[['つづきから　'+chapter(db.run.i),resume,'main']])
- nav(a,[['旅を始める',()=>choose('hon'),db.run?'':'main'],['試し斬り',tryIt]],true).classList.add('first')
+ if(iaiKara)nav(a,[[iaiIdomu?sec(iaiIdomu/1000)+' 秒に挑む':'何秒で斬れるか試す',()=>spar('iai'),'main']])
+ if(db.run)nav(a,[['つづきから　'+chapter(db.run.i),resume,iaiKara?'':'main']])
+ nav(a,[['旅を始める',()=>choose('hon'),db.run||iaiKara?'':'main'],['試し斬り',tryIt]],true).classList.add('first')
  nav(a,[['居合の対戦',taisen],['全国の順位',()=>ranking('dan',title)]],true)
  nav(a,[['遊び方',()=>help(title)],['旅の記録',records]],true)
  nav(a,[['設定',()=>settings(title)]])
 }
+// 居合の案内から来た人には、題の一番上に居合の稽古を出す
 let iaiBest=Infinity
+const iaiKara=/[?&]iai\b/.test(location.search)
+// 人が見せた秒（?iai=167）。終わった後に並べるだけで、勝負の中身は何も変えない
+const iaiIdomu=+(/[?&]iai=([1-4]\d\d)(?!\d)/.exec(location.search)?.[1]||0)
 function tryIt(){
  warmFor(8)
  let a=paper('試し斬り','<p><b>赤い「！」</b>は指で触って斬る。<br>十人まとめて来たら、指を離さず<br>「！」をなぞって折り返そう。</p><p><b style="color:#114e71">青い「！」</b>は弾く。<br>大将がよろけたら赤を斬る。</p><p>居合は「一閃」が出たら触る。</p><p><b>果てなし斬り</b>　傷三つまで続く。'+(db.hate?'<br>自己最多 '+db.hate+' 人。':'')+'</p><small>旅の続きと順位は変わりません。</small>',true)
@@ -3350,7 +3357,7 @@ function spar(path,from=0){
  p={i:path==='iai'?14:4,mode:'hon',days:0,hurt:0,stock:0,score:0,times:[],step:'road',phase:0,used:false,damaged:false,art:false,visited:true,cores:0,marks:[],fresh:false}
  if(path==='hate')hateHajime(),hateFrom=from,Object.assign(p,{i:hateMichi[from],nin:0,men:from,fresh:true})
  loadChapter()
- if(path==='iai')focus()
+ if(path==='iai'){focus();if(iaiBest===Infinity){wait=max(wait,2.8);effect('say',M,H*.62,2,{text:'「一閃」の字が出たら、触る'})}}
  else if(path==='duel')fight()
  else road()
 }
@@ -3367,7 +3374,7 @@ function hateNext(){
 function hateResult(){
  const n=p.nin+kills,best=n>(db.hate||0),kiroku=n&&hateKippu?{nin:n,ten:p.score,kippu:hateKippu}:null;db.hate=max(n,db.hate||0);if(kiroku&&n>(db.mei?.hate||0)&&n>=(hateNokori()?.nin||0))db.hateNokori={...kiroku,at:Date.now()};save();azukeru()
  const a=paper(n+'人斬り','<p>'+(best?'自己最多！':'自己最多 '+db.hate+' 人')+'<br>'+p.score+' 点</p>'+michiText()+(n&&!kiroku?'<small>通信できなかったため、この回は全国の順位に出せません。</small>':''),true)
- nav(a,[kiroku&&['全国の順位に出す',()=>hateDasu(kiroku),best?'main':''],['もう一度',()=>spar('hate',hateFrom),kiroku&&best?'':'main'],['試し斬りへ',()=>{title();tryIt()}],['題へ戻る',title]])
+ nav(a,[kiroku&&['全国の順位に出す',()=>hateDasu(kiroku),best?'main':''],['もう一度',()=>spar('hate',hateFrom),kiroku&&best?'':'main'],n>0&&Miseru.hate(n)]);nav(a,[['試し斬りへ',()=>{title();tryIt()}],['題へ戻る',title]],true)
 }
 function trialBoss(){
  if(trial==='iai')return spot
@@ -3378,8 +3385,9 @@ function trialBoss(){
 function trainingResult(){
  const best=result.s<iaiBest
  iaiBest=min(iaiBest,result.s)
- let a=paper(result.label+'　'+sec(result.s)+' 秒','<p>反応 '+sec(result.a)+' 秒　竹ぼうき ＋0 秒<br>今回の最速　<b>'+sec(iaiBest)+' 秒</b></p><small>'+(best&&iaiBest<.2?'神速！　今回の最速です。':result.s<.2?'神速の一太刀！':'神速は 0.200 秒未満。')+'</small>',true)
- nav(a,[['もう一度',()=>spar('iai'),'main'],['試し斬りへ',()=>{title();tryIt()}],['題へ戻る',title]])
+ const ms=Math.round(result.s*1000),idomu=iaiIdomu?'<p>挑んだ記録　'+sec(iaiIdomu/1000)+' 秒<br>あなた　　　'+sec(result.s)+' 秒　<b>'+(ms<iaiIdomu?'勝ち':ms>iaiIdomu?'負け':'同じ')+'</b></p>':''
+ let a=paper(result.label+'　'+sec(result.s)+' 秒',idomu+'<p>反応 '+sec(result.a)+' 秒　竹ぼうき ＋0 秒<br>今回の最速　<b>'+sec(iaiBest)+' 秒</b></p><small>'+(best&&iaiBest<.2?'神速！　今回の最速です。':result.s<.2?'神速の一太刀！':'神速は 0.200 秒未満。')+'</small>',true)
+ nav(a,[['もう一度',()=>spar('iai'),'main'],Miseru.iai(result)]);nav(a,[['試し斬りへ',()=>{title();tryIt()}],['題へ戻る',title]],true)
 }
 
 
@@ -5908,7 +5916,7 @@ function faceoff(){
  const tori=state==='focus'&&sasoi().find(u=>u.tori&&t>u.at&&t<u.at+.555)
  if(tori){
   let x=(t-tori.at)*846-35
-  local(x,H*.208-.03*x,.14,()=>{for(let d of [-1,1])poly('#030509',[0,0],[20*d,-13*sin(T*31)],[9*d,-2],[0,5])})
+  local(x,H*.208-.03*x,.14,()=>{for(let d of [-1,1])poly('#f0e6cb',[0,0],[27*d,-17*sin(T*31)],[12*d,-3],[0,7])})
  }
  if(entry){
   local(M,y,-.105,()=>{
@@ -6530,7 +6538,7 @@ function owari(){
   (m.mode==='dan'?'<p><b class="dan">'+m.danAto+'</b>　'+m.mae+' → <b>'+m.ato+' 点</b>（'+(d>0?'＋':d<0?'－':'±')+abs(d)+'）'+(m.agatta?'<br><span class="stamp">'+m.danAto+'に昇った</span>':m.mei.tsugi?'<br><small>'+m.mei.tsugi[0]+'まで あと '+m.mei.tsugi[1]+' 点</small>':'')+'</p>':'')+
   '<p><small>'+m.mei.kachi+'勝 '+m.mei.make+'敗　平均 '+byo(m.mei.heikin)+'　最速 '+byo(m.mei.saisoku)+'</small></p>')
  const c=aite
- nav(a,[['もう一番',()=>sagasu(mode),'main']]);nav(a,[['相手の札',()=>{matome=null;miruFuda(c,hiroma)}],['対戦の間へ',hiroma]],true)
+ nav(a,[['もう一番',()=>sagasu(mode),'main'],m.katta&&!m.tachisari&&Miseru.taisen(m)]);nav(a,[['相手の札',()=>{matome=null;miruFuda(c,hiroma)}],['対戦の間へ',hiroma]],true)
 }
 // ---- 絵 ----
 const chuu=(s,size)=>min(size,344/[...s].length)
@@ -6649,6 +6657,46 @@ const Meika=(()=>{
   setTimeout(toji,4000)
  }
  return {dasu,toji}
+})()
+// 結果を一枚の絵にして、人に見せる。絵は端末の中だけで作り、どこへも送らない。渡すのは遊ぶ人が選んだ相手だけ。
+const Miseru=(()=>{
+ const sumai='https://madbrolabs.github.io/issen-genzo/',te=()=>window.ISSEN_TE||navigator
+ // iPhone は、絵と文を一緒に渡すと絵が落ちる事がある。絵には題と住所が入っている
+ const ios=/iP(hone|ad|od)/.test(navigator.userAgent)||/Mac/.test(navigator.userAgent)&&navigator.maxTouchPoints>1
+ // 今の場面の上に札を描いて写し、すぐ元の絵へ描き戻す。縦横は 5:4
+ function kaku(o){
+  const h=W*1.25,c=document.createElement('canvas'),y=o.e?max(0,H*.393-h*.44):max(0,H*.168-88);c.width=1080;c.height=1350
+  const [t0,s0,f0,x0]=[t,shake,flash,fx];shake=flash=0;fx=[]
+  try{
+   if(o.e){t=9;box(0,0,W,H,'#130f26');o.e()}else paint()
+   const u=y+h*.79;box(0,u+34,W,H,'#0c0f18')
+   local(M,u,-.045,()=>{bladeInk(0,0,420,112,'#0d1019f2');line(-190,-52,192,-55,gold,1.4);line(-192,53,188,51,gold,1.4)
+    let k=o.dai.length>6?62:74;g.font=k+'px f,serif';k*=min(1,336/g.measureText(o.dai).width);txt(o.dai,0,7,k,'#fff3c8','f',5)})
+   local(M,u-61,-.045,()=>{g.font='17px h,serif';const w=g.measureText(o.ue).width;bladeInk(0,0,w+34,28,'#8f1e13');txt(o.ue,0,0,17,white,'h')})
+   box(0,y+h-38,W,40,'#0c0f18');txt('一閃　源蔵旅日記',92,y+h-19,18,gold);txt(sumai.slice(8,-1),282,y+h-18.5,12.6,white,'h')
+   c.getContext('2d').drawImage(cv,0,Math.round(y*D),Math.round(W*D),Math.round(h*D),0,0,1080,1350)
+  }finally{[t,shake,flash,fx]=[t0,s0,f0,x0];paint()}
+  try{return c.toDataURL('image/jpeg',.9)}catch{return ''} // 絵にできない端末では、文とリンクだけにする
+ }
+ const file=e=>{const b=atob(e.slice(e.indexOf(',')+1));return new File([Uint8Array.from(b,c=>c.charCodeAt(0))],'genzo.jpg',{type:'image/jpeg'})}
+ // o：dai=大きい字 ue=その上の小さい字 bun=送る文 michi=住所の後ろ e=場面を描き直す手
+ function hiraku(o){
+  const mae=ui.querySelector('section'),e=kaku(o),url=sumai+(o.michi||''),bun=o.bun+'\n一閃　源蔵旅日記',f=e&&file(e),n=te()
+  const a=paper('',(e?'<img class="misefuda" alt="結果の絵" src="'+e+'">':'')+'<p><small>'+(e?'絵は長押しでも保存できます。':o.bun)+'</small></p>',true),m=a.querySelector('small')
+  const okuru=d=>n.share(d).catch(x=>{if(x?.name!=='AbortError')m.textContent='送れませんでした。下の「写す」でどうぞ。'}),hoka=u=>window.open(u,'_blank','noopener')
+  let efile=false;try{efile=!!f&&!!n.canShare?.({files:[f]})}catch{}
+  const tojiru=()=>{a.remove();if(mae){for(const b of mae.querySelectorAll('button'))b.born=performance.now();ui.append(mae)}}
+  nav(a,n.share?[['リンクを送る',()=>okuru({text:bun,url}),'main'],efile&&['絵を送る',()=>okuru(ios?{files:[f]}:{files:[f],text:bun+'\n'+url})]]
+   :[['LINEで送る',()=>hoka('https://line.me/R/share?text='+encodeURIComponent(bun+'\n'+url+(url.includes('?')?'&':'?')+'openExternalBrowser=1')),'main'],['Xに書く',()=>hoka('https://x.com/intent/tweet?text='+encodeURIComponent(bun+'\n')+'&url='+encodeURIComponent(url))]],true)
+  nav(a,[['文を写す',async()=>{try{await n.clipboard.writeText(bun+'\n'+url);m.textContent='写しました。貼り付けて送れます。'}catch{m.textContent=url}}],['戻る',tojiru]],true)
+ }
+ const tachi=()=>{sunDisc(M,H*.393,147,'#bd4020');Forge.finale('talk');leaves(36)}
+ const botan=o=>['人に見せる',()=>hiraku(o)]
+ return {kaku,
+  iai:r=>{const ms=Math.round(r.s*1000);return botan({ue:'「一閃」の字が出てから',dai:sec(r.s)+' 秒',bun:'「一閃」の字が出てから、'+sec(r.s)+'秒で斬った。'+(r.label==='勝負あり'?'':r.label+'！')+'　あなたは何秒？',michi:ms>=100&&ms<500?'k/'+ms+'.html':'?iai'})},
+  hate:n=>botan({ue:'果てなし斬り',dai:n+' 人斬り',bun:'果てなし斬りで'+n+'人斬った。あなたは何人いける？',e:tachi}),
+  tabi:r=>botan({ue:modeText(r.mode)+(r.nan===undefined?'':'　'+nanido[r.nan].na),dai:r.days+' 日で皆伝',bun:(r.mode==='hon'?'源蔵の旅':'達人の道')+(r.nan===undefined?'':'（'+nanido[r.nan].na+'）')+'を'+r.days+'日で歩ききった。一太刀の合計は'+sum(r)+'秒。'}),
+  taisen:m=>botan({ue:'居合の対戦　'+m.ten[0]+' － '+m.ten[1],dai:m.mode==='dan'?m.danAto+'　勝ち':'勝ち',bun:'居合の対戦で勝った。'+(m.mode==='dan'?'いま'+m.danAto+'。':'')+'次の相手、待ってます。'})}
 })()
 let lastView=-1,wasPaused=false,staticW=0,staticH=0
 function frame(now){
@@ -6857,7 +6905,7 @@ function card(r){
  nav(a,[[r.sent===2?'全国の順位を見る':'全国の順位に登録',async()=>{if(r.sent===2)return ranking(r.mode,records);if(r.times.some(v=>v<.1)){msg.textContent='0.1秒未満の記録は端末にのみ残ります。';return}if(!b.value.trim()){msg.textContent='名前を入れてください。';return}
  if(practice||!db.records.includes(r)||okuri.has(r))return
  okuri.add(r);msg.textContent='送っています…'
- try{let data=await postRank(r,b.value);if(!data.ok)throw Error();r.sent=2;save();azukeru();msg.textContent=data.rank?data.rank+'位です！':'登録しました。'}catch(e){msg.textContent=location.protocol==='file:'&&!window.ISSEN_TAMESHI?'ファイルからは送れません。旅の記録は端末に残ります。':(e.message||'通信できません。')+'記録は端末に残ります。'}finally{okuri.delete(r)}},'main'],r.mode==='hon'&&['達人の道へ',()=>choose('tatsujin')],['旅の記録',records],['題へ戻る',title]])}
+ try{let data=await postRank(r,b.value);if(!data.ok)throw Error();r.sent=2;save();azukeru();msg.textContent=data.rank?data.rank+'位です！':'登録しました。'}catch(e){msg.textContent=location.protocol==='file:'&&!window.ISSEN_TAMESHI?'ファイルからは送れません。旅の記録は端末に残ります。':(e.message||'通信できません。')+'記録は端末に残ります。'}finally{okuri.delete(r)}},'main'],r.mode==='hon'&&['達人の道へ',()=>choose('tatsujin')],Miseru.tabi(r)]);nav(a,[['旅の記録',records],['題へ戻る',title]],true)}
 async function postRank(r,name,test=false){
  if(practice)throw Error('章選び')
  const body={mode:r.mode,nan:r.nan??2,name:[...name.trim()].slice(0,10).join(''),days:r.days,times:r.times,score:r.score}
