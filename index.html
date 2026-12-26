@@ -1,7 +1,7 @@
 <!doctype html><html lang="ja"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no,viewport-fit=cover"><title>一閃　源蔵旅日記</title><meta name="description" content="触れて、払って、一閃で斬る。若き日の源蔵の剣の旅と、全国の剣士との居合の勝負。スマホのブラウザですぐ遊べます。"><link rel="canonical" href="https://madbrolabs.github.io/issen-genzo/"><meta property="og:type" content="website"><meta property="og:title" content="一閃　源蔵旅日記"><meta property="og:description" content="触れて、払って、一閃で斬る。若き日の源蔵の剣の旅と、全国の剣士との居合の勝負。スマホのブラウザですぐ遊べます。"><meta property="og:url" content="https://madbrolabs.github.io/issen-genzo/"><meta property="og:image" content="https://madbrolabs.github.io/issen-genzo/shoukai.jpg"><meta name="twitter:card" content="summary_large_image"><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="sozai/shirushi180.png"><link rel="icon" href="sozai/shirushi192.png"><meta name="theme-color" content="#10151c"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="源蔵旅日記">
 <style>
-@font-face{font-family:f;src:url(ji/fude.woff2?rev=93d4a7ef);font-display:swap}
-@font-face{font-family:h;src:url(ji/honbun.woff2?rev=b0acaf54);font-display:swap}
+@font-face{font-family:f;src:url(ji/fude.woff2?rev=158081da);font-display:swap}
+@font-face{font-family:h;src:url(ji/honbun.woff2?rev=de328ddf);font-display:swap}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 body{margin:0;display:grid;place-items:center;background:#10151c url(sozai/nuno.webp);height:100dvh;color:#261c17;font:16px h,serif;overflow:hidden;user-select:none;-webkit-user-select:none;overscroll-behavior:none}
 main{position:relative;overflow:hidden;width:min(100vw,61dvh,540px);height:min(100dvh,241vw,1300px);box-shadow:0 0 60px #07090d;container-type:size}
@@ -15,6 +15,7 @@ button{border:0;border-radius:0;background:#45301e url(sozai/ita.webp) center/10
 button.main{color:#391a0d;background:#cd9d64 url(sozai/ita_hi.webp) center/100% 100%;text-shadow:0 1px #ffe3aa;font-size:6cqw}
 button:active{transform:translateY(2px);filter:brightness(.8)}
 nav{display:grid;gap:1.7cqw;margin-top:2cqw;width:100%}nav.cols{grid-template-columns:1fr 1fr}nav.cols button{font-size:4.7cqw;height:11.7cqw}
+.kirokufuda{font-size:4.5cqw!important}.nanido button:disabled{opacity:.45}.nanido{gap:1.5cqw}.nanido button{height:auto;min-height:14.5cqw;padding:1.3cqw 3cqw;display:grid;grid-template-columns:29cqw 1fr;align-items:center;text-align:left}.nanido button b{color:inherit;font:6cqw f}.nanido button small{font:3.7cqw/1.4 h}
 .volume{display:grid;grid-template-columns:4em 1fr 2.1em;align-items:center;margin:2cqw 0;min-height:40px;text-align:left}.volume output{text-align:right}.volume input{accent-color:#8d2919;background:none;padding:0;min-height:34px;touch-action:pan-y}.toggles{display:grid;gap:1.2cqw}.toggles button{font-size:4.96cqw;height:11.3cqw}
 #menu{width:79%;background:none;box-shadow:none;border:0;overflow:visible;padding:0}
 #menu button{height:12.5cqw}#menu nav.cols button{font-size:4.5cqw;height:11.2cqw}
@@ -67,8 +68,25 @@ const gait={press:1.17,slide:.81,rush:.86,coil:1.05,dash:.8,vault:.84,hook:1.27,
 
 const K={window:[1.44,1.03],gap:[.36,.49],rest:.92,windup:.32,run:1.07,
  pause:[.026,.052,.078],points:[100,200,300],rate:[.40,.25],combo:.1,draw:[2,6],reward:[1000,500,200],
- limit:[1,.48],charge:2,pull:1,expire:3,sleep:5,stock:3,life:3,fast:.5,master:.9,
- url:'https://ken.133-18-160-165.sslip.io/ken/api/juni',saki:'https://issen.133-18-160-165.sslip.io',key:'issen.astra.3'}
+ limit:[1,.48],charge:2,pull:1,expire:3,sleep:5,stock:3,fast:.5,master:.9,
+ saki:'https://issen.133-18-160-165.sslip.io',key:'issen.astra.3'}
+// 難易度。[序の章, 十五の章] の倍率で、間の章はなめらかに変わる。「難しい」が等倍。
+// michi=道中の「！」 uke=大将の攻め iai=居合の制限 kizu=倒れるまでの傷 sasoi=にらみ合いで気をそらす物の数
+const nanido=[
+ {na:'やさしい',setsu:'ゆっくり楽しむ。空振りは傷にならない',michi:[1.4,1.8],uke:[1.6,1.9],iai:[1.2,1.35],kizu:5,sasoi:[0,0,1]},
+ {na:'ふつう',setsu:'はじめての旅に',michi:[1.1,1.2],uke:[1.12,1.22],iai:[1.05,1.15],kizu:4,sasoi:[0,1,1,2]},
+ {na:'難しい',setsu:'反射に自信がある人に',michi:[1,1],uke:[1,1],iai:[1,1],kizu:3,sasoi:[1,2,2,3]},
+ {na:'一閃',setsu:'まばたきする間に斬られる',michi:[.58,.38],uke:[.72,.88],iai:[.58,.55],kizu:3,sasoi:[2,2,3,3],machi:[2,3]}]
+// 斬り合いに巻き込まれた町の人。[姿, もらう物, 言葉（十五字まで）, 印 0握り飯 1団子 2竹筒]
+const danOK=v=>Number.isInteger(v)&&v>=0&&v<nanido.length
+const machiTable={
+ 1:['21001707','団子を一本','「最後の一本よ。食べて」',1],2:['10001600','干し芋を半分','「弟と半分こしてくれ」',0],
+ 3:['51001002','握り飯を半分','「半分食え。山は長いぞ」',0],4:['02021800','握り飯を一つ','「船が出るなら安いもんだ」',0],
+ 5:['21021502','水をひと口','「ひと口だけよ」',2],6:['20001600','握り飯を一つ','「母さんが握ったの」',0],
+ 7:['30401500','焦げた握り飯','「焦げてるが、腹はふくれる」',0],8:['51001900','握り飯を一つ','「隠していた最後の一つだ」',0],
+ 9:['21101600','麦の握り飯','「麦だけど、半分こしよう」',0],10:['30401002','焼いた餅','「手も温まるぞ」',0],
+ 12:['20201107','団子を一本','「負けないで！」',1],14:['21401500','おはぎを一つ','「掃除の人かい。お食べ」',1],
+ 15:['20001807','弁当の握り飯','「弁当、忘れてるよ！」',0]}
 const arms=['木刀','風切丸','紫電','紅蓮','天照','伝説の剣','竹ぼうき'],lag=[.20,.15,.12,.08,.05,.02,0],kan='序 一 二 三 四 五 六 七 八 九 十 十一 十二 十三 十四 十五'.split(' ')
 // 剣ごとの斬る音の高さ。
 const koe=[1,.95,1.1,.86,1.18,1.3,1]
@@ -95,6 +113,7 @@ const lessons={
  iwa:'下に印が二つある相手は硬い。通り過ぎてから折り返し、二度斬りましょう。',
  tate:'盾を持つ相手は、矢印の向きに払うと斬れます。違う向きでも、三度打てば盾が割れます。',
  hata:'白旗を上げた相手は、もう戦えません。白旗をよけて、残りだけを斬りましょう。',
+ machi:'食べ物の印は、巻き込まれた町の人です。よけて残りを斬ると、食べ物を分けてくれて、傷が一つ治ります。',
  mawari:'輪になって回ってきます。回る向きを追って払いましょう。',
  kyou:'真ん中は手ごわい相手。青い「！」を三度弾くと、赤に変わります。跳んだ先を追いましょう。',
  tama:'大将の飛び道具です。青い「！」を順に弾きましょう。一筆で全部返すと、相手が大きくよろけ、打ち合いが半分で済みます。',
@@ -1376,10 +1395,11 @@ function motion(e){
  if(active){cx=cl(cx, 50,W-50);cy=cl(cy,H*.306,H*.727)}
  let a={e,big,base,S,d,lead,u,floor,fall,l,w,f,push,pace,t,stepF,miss,time,deadT,breath,walk,slip,contact,offGuard,recoil,windPos,advance,center,upper,head,grip,axis,palm,tip,edge,foot,style,strikePoint,vis,hit:dead&&e.ok?cl(1-age*7):impact&&e.ok?cl(1-abs(age-(e.shot?.113:0))*8)*(e.bounced?.47:.89):0,fade:dead?1-ramp(.33,.96,deadT):mi?mi.fade:1}
  Object.assign(e,{bx,by,cx,cy,h:vis,l,b:w,f:deadT,u,sign:d,walk:stepF})
+ if(e.machi){a.noBlade=true;a.free=true}
  if((e.hata&&e.called&&!e.saru||e.mine&&dead)&&!style){
   // 剣を捨てて膝をつき、両手を上げる。
   const k=e.mine?ramp(0,.42,deadT):ramp(0,.36,t-e.cue),low=.4*k
-  a.kneel=k;a.noBlade=k>.35;a.free=true
+  a.kneel=k;a.noBlade=k>.35||!!e.machi;a.free=true
   a.center=[0,a.center[1]-low,-.03];a.upper=axes(a.center,.12*d,.06+.05*breath,.05*sin(t*7)*(e.kizu?1:.3))
   a.head=axes(pt(a.upper,[0,.652,.03]),.1*d,.2+.05*breath,0)
   a.grip=lerp(a.grip,[.36*d,1.34+.02*breath,.2],k);a.axis=lerp(a.axis,[.1*d,.9,.2],k)
@@ -3200,7 +3220,7 @@ function update(){
    let gate=gain(duck,0);gate.connect(musicSend)
    let hard=state==='boss',i=p?.i??0
    let mod=key==='fire'?(hard?i===8?-2:i===15?3:0:-2):key==='ride'?(i>=14?5:i===1?2:i===4?-2:0):key==='shadow'&&i===11?-3:0
-   let bpm=charts[key][0]+(key==='ride'&&i>=2?6:hard&&i<9?4:0)+(p?.mode==='tatsujin'?5:0)
+   let bpm=charts[key][0]+(key==='ride'&&i>=2?6:hard&&i<9?4:0)+(p?.mode==='tatsujin'||!trial&&p?.nan>2?5:0)
    score={key,gate,mod,bpm,beat:15/bpm,j:0,t0:t0+.08,notes:[],bar:0}
    slide(gate.gain,defaultLevel(key),.174,t0)
   }
@@ -3236,17 +3256,17 @@ function paper(title,text='',center=false){ui.querySelector('section')?.remove()
 const tomeru=()=>opt.tome??!db.clear
 function teach(k,fn){
  if(trial||!opt.help||db.known[k])return fn()
- const oboeru=()=>{db.known[k]=1;save()}
- if(!tomeru()){oboeru();fn();return oshie(lessons[k])}
+ const oboeru=()=>{db.known[k]=1;save()},text=nanNow()?lessons[k]:lessons[k].replace('空振りで、傷が一つつきます','空振りで、連が切れます')
+ if(!tomeru()){oboeru();fn();return oshie(text)}
  paused=true;hand=null
- const s=paper('天の声',lessons[k]),modoru=()=>{oboeru();s.remove();paused=false;fn();if(state==='road'&&en.some(e=>e.active&&Number.isFinite(e.span))||state==='boss'&&(Tachi.list().length||Shukou.list().length))kamae()}
+ const s=paper('天の声',text),modoru=()=>{oboeru();s.remove();paused=false;fn();if(state==='road'&&en.some(e=>e.active&&Number.isFinite(e.span))||state==='boss'&&(Tachi.list().length||Shukou.list().length))kamae()}
  nav(s,[['心得た',modoru,'main'],['次からは止めない',()=>{opt.tome=false;modoru();if(!paused)oshie('これからの教えは、止めずにここへ出します。「設定」で戻せます。')}]])
 }
 // 戦いを止めない教え。「！」の来ない上の空きに、読める間だけ出す。
 function oshie(text){if(state==='keiko')text=text.split('。').slice(0,2).join('。')+'。';fx=fx.filter(e=>e.k!=='oshie');effect('oshie',M,0,state==='keiko'?999:2.4+text.length*.065,{text})}
 // 戦いを止めない短い教え。下に二秒だけ出す。
 function hint(k,text,y=.79){if(trial||!opt.help||db.known[k])return;db.known[k]=1;save();fx=fx.filter(e=>e.k!=='say');effect('say',M,H*y,2.1,{text})}
-function newrun(i=0,mode='hon'){p={i,mode,days:0,hurt:0,stock:i>=3?3:0,score:0,times:[],step:'story',phase:0,used:false,damaged:false,art:false,visited:false,cores:0,marks:[],fresh:true};side=false;save();startChapter()}
+function newrun(i=0,mode='hon',nan=db.nan??2){p={i,mode,nan,nanMin:nanido.length-1,days:0,hurt:0,stock:i>=3?3:0,score:0,times:[],step:'story',phase:0,used:false,damaged:false,art:false,visited:false,cores:0,marks:[],fresh:true};side=false;save();startChapter()}
 // 出番の近い者から順に、一こまに一人ずつ形を作る。
 let warmList=[]
 function warmFor(i){
@@ -3255,6 +3275,7 @@ function warmFor(i){
  if(c[4]&&c[4]!=='iwa')warmList.push([c[4],true,0])
  for(const s of [0,1,2])for(const k of c[2].split(' '))if(k)warmList.unshift([k,false,s])
  if(i===8)warmList.push(['demonlord',true,0])
+ if(machiTable[i])warmList.push(['a:'+machiTable[i][0],false,0])
  if(sides[i])warmList.push([sides[i][4],true,0])
 }
 function warmStep(){
@@ -3393,11 +3414,24 @@ function bookMove(ev,end=false){
 
 
 
-function choose(mode){if(db.run){let a=paper('新しい旅','今の旅の続きを消して始めます。集めた判と相手帖は残ります。',true);nav(a,[['始める',()=>newrun(0,mode)],['戻る',title]])}else newrun(0,mode)}
+// 難易度を選ぶ紙。旅の途中でも変えられる。記録には、いちばん下げた時の段が残る。
+function nanErabu(a,ima,fn,dame=()=>false){
+ const d=document.createElement('nav');d.className='nanido';a.append(d)
+ nanido.forEach((v,i)=>{const b=button(d,'',()=>fn(i),i===ima?'main':'');b.innerHTML='<b>'+v.na+'</b><small>'+v.setsu+'</small>';b.setAttribute('aria-pressed',i===ima);b.disabled=dame(v)})
+}
+function choose(mode){
+ const a=paper(mode==='hon'?'新しい旅':'達人の道','',true)
+ nanErabu(a,db.nan??(mode==='hon'?1:2),i=>{
+  const go=()=>{db.nan=i;newrun(0,mode,i)};if(!db.run)return go()
+  nav(paper(nanido[i].na+'で始める','<p>今の旅の続きは消えます。集めた判と相手帖は残ります。</p><p>今の旅の難易度だけを変えるなら、「つづきから」で入って「中断」を押します。</p>',true),[['戻る',()=>choose(mode),'main'],['今の旅を消して始める',go]])
+ })
+ nav(a,[['戻る',title]])
+}
+function nanKami(modoru){const a=paper('難易度',(practice?'':'<p>旅の記録には、いちばん下げて戦った時の難易度が残ります。</p>')+(p.hurt>2?'<p>傷が多いので、休んで治すまで難しい段は選べません。</p>':''),true);nanErabu(a,nanNow(),i=>{p.nan=db.nan=i;save();modoru()},v=>p.hurt>=v.kizu);nav(a,[['戻る',modoru]])}
 function help(back){const page=(name,keys)=>'<h2>'+name+'</h2>'+keys.split(' ').map(k=>'<p>'+lessons[k]+'</p>').join('')
  // まだ会っていない物は、先の話が分かってしまうので出さない。
  const met=(name,keys)=>{const k=keys.split(' ').filter(k=>db.clear||db.known[k]);return k.length?page(name,k.join(' ')):''}
- let a=paper('遊び方','<p><b>赤い「！」</b>　触るか、払って斬る。<br><b style="color:#114e71">青い「！」</b>　触って弾く。<br><b>「一閃」の字</b>　出たらすぐ触る。</p><p>印の真ん中が「芯」で300点、良は200点、かすりは100点。芯を続けると最大２倍。「！」の無い所を触ると空振り。傷３つで５日寝込みます。日数は少ないほど上手。</p>'+met('道中','both kata throw kou sayu hasiri sei jun baku iwa tate hata mawari kyou mine')+met('大将','block harai nagasi mukae kujiku oshi oi open tama kage atsui furue mon calm duel mahou broom')+met('必殺剣','art risk')+met('剣の力','ken1 ken2 ken3 ken4 ken5 ken6')+met('寄り道','side')+(db.clear?'':'<p><small>ほかの相手や技は、旅で出会うとここに増えます。</small></p>'),true);nav(a,[['戻る',back]])}
+ let a=paper('遊び方','<p><b>赤い「！」</b>　触るか、払って斬る。<br><b style="color:#114e71">青い「！」</b>　触って弾く。<br><b>「一閃」の字</b>　出たらすぐ触る。</p><p>印の真ん中が「芯」で300点、良は200点、かすりは100点。芯を続けると最大２倍。「！」の無い所を触ると空振り。傷３つ（ふつうは４つ、やさしいは５つ）で５日寝込みます。日数は少ないほど上手。</p>'+met('道中','machi both kata throw kou sayu hasiri sei jun baku iwa tate hata mawari kyou mine')+met('大将','block harai nagasi mukae kujiku oshi oi open tama kage atsui furue mon calm duel mahou broom')+met('必殺剣','art risk')+met('剣の力','ken1 ken2 ken3 ken4 ken5 ken6')+met('寄り道','side')+(db.clear?'':'<p><small>ほかの相手や技は、旅で出会うとここに増えます。</small></p>'),true);nav(a,[['戻る',back]])}
 
 function settings(back){
  let a=paper('設定','',true)
@@ -3430,14 +3464,16 @@ function settings(back){
 }
 
 
-function pause(){if(paused)return;savePoint();hand=null;paused=true;try{wind?.stop()}catch{}wind=null;Sound.update();let old=[...ui.children];ui.replaceChildren();function panel(){let a=paper('ひと休み',status(),true);nav(a,[['再開',()=>{if(['focus','signal'].includes(state)){focus();return Sound.update()}ui.replaceChildren(...old);paused=false;if(!ui.querySelector('section'))kamae();Sound.update()},'main'],['設定',()=>settings(panel)],['遊び方',()=>help(panel)],['題へ戻る',title]])}panel()}
-function status(){return '<p>'+p.days+(p.i<14?'日目':'日')+'　傷 '+p.hurt+'／3　札 '+p.stock+'枚<br>'+p.score+'点　'+arms[spot[6]]+'</p>'}
+function pause(){if(paused)return;savePoint();hand=null;paused=true;try{wind?.stop()}catch{}wind=null;Sound.update();let old=[...ui.children];ui.replaceChildren();function panel(){let a=paper('ひと休み',status(),true);nav(a,[['再開',()=>{if(['focus','signal'].includes(state)){focus();return Sound.update()}if(state==='camp'){camp(asa);return Sound.update()}ui.replaceChildren(...old);paused=false;if(!ui.querySelector('section'))kamae();Sound.update()},'main'],!trial&&['難易度　'+nan().na,()=>nanKami(panel)],['設定',()=>settings(panel)],['遊び方',()=>help(panel)],['題へ戻る',title]])}panel()}
+function status(){return '<p>'+(trial?'':nan().na+'　')+p.days+(p.i<14?'日目':'日')+'　傷 '+p.hurt+'／'+inochi()+'　札 '+p.stock+'枚<br>'+p.score+'点　'+arms[spot[6]]+'</p>'}
 // 果てなし斬りは百人を過ぎると、斬った後の余裕も少しずつ減る。
-const kibishi=()=>trial==='hate'?1-.64*cl((p.nin-100)/600):1
+// 試し斬り・果てなし斬り・対戦には、難易度をかけない。
+const nanNow=()=>trial||!p||!danOK(p.nan)?2:p.nan,nan=()=>nanido[nanNow()],nanX=k=>mix(...nan()[k],p.i/15),inochi=()=>nan().kizu
+const kibishi=()=>trial==='hate'?1-.64*cl((p.nin-100)/600):nanX('michi')
 const jukuren=()=>trial==='hate'?cl(p.nin/400):p.i/15
-// 同じ所で続けて倒れた時は、目が慣れた分だけ間を延ばす。
-const nare=()=>p&&!trial&&p.mode!=='tatsujin'&&p.taore?.at===p.i+'/'+(p.phase||0)+'/'+(state==='road'?'road':'boss')?min(2,max(0,p.taore.n-1)):0
-const master=()=>trial==='hate'?max(.28,1-max(0,p.nin-300)*.0006):p.mode==='tatsujin'?K.master:1,windowTime=()=>mix(...K.window,jukuren())*master()*(1+.12*nare()),limit=()=>mix(...K.limit,(p.i/15)**.6)*master()+(p.mode==='tatsujin'?0:.05*cl(p.oku||0,0,4))
+// 足の運びと間合いは、やさしくしても間のびさせない。
+const isogi=()=>moto()*min(1,nanX(state==='road'?'michi':'uke')),master=()=>moto()*nanX(state==='road'?'michi':'uke')
+const moto=()=>trial==='hate'?max(.28,1-max(0,p.nin-300)*.0006):p.mode==='tatsujin'&&nanNow()<3?K.master:1,windowTime=()=>mix(...K.window,jukuren())*master(),limit=()=>mix(...K.limit,(p.i/15)**.6)*moto()*nanX('iai')
 
 // 波ごとに進入口、速さ、溜めを変え、直前の波とは違う攻め筋を組む。
 const entrances={
@@ -3515,7 +3551,7 @@ function planWaves(remaining,previous=[]){
   let volley=shotTable[i],which=Math.floor(rnd(0,n)),count=c>=8&&wave%2===1?2:1
   let order=Array.from({length:n},(_,i)=>i)
   for(let k=n-1;k>=1;k--){let j=Math.floor(Math.random()*(k+1));[order[j],order[k]]=[order[k],order[j]]}
-  let span=tut?1.14:(wave&&wave%3===2?rnd(.774,.856):rnd(.92,1.101))*master()
+  let span=tut?1.14:(wave&&wave%3===2?rnd(.774,.856):rnd(.92,1.101))*isogi()
   let rest=tut?.138:wave%3===0&&wave?rnd(.4,.52):rnd(.05,.14)
   for(let j=0;j<n;j++){
    const {x,row,layer}=places[j],idx=queue.length,m=order[j]
@@ -3575,7 +3611,8 @@ function planWaves(remaining,previous=[]){
  if(yama){pack(10,false,yama);for(const e of queue.slice(-10)){e.yama=true;e.rest=.6}}
  // 幽霊船には、旅で斬ってきた相手の影も混ざる。
  if(i===11&&trial!=='rush')for(const e of queue)if(!e.shot&&Math.random()<.5){e.kind=pick(['narazu','hei','goblin']);e.kage=true}
- total=queue.length
+ if(!trial)Shukou.machiIreru(queue,i)
+ total=queue.filter(e=>!e.machi).length
 }
 
 
@@ -3583,7 +3620,7 @@ function planWaves(remaining,previous=[]){
 function road(reload=false){
  go('road');if(!reload){delete p.snap;p.days++;p.step='road';p.base=[p.score,p.cores]}else [p.score,p.cores]=p.base
  p.wake={};p.michi={shin:0,uchi:0,ren:0,fude:0,kata:0};if(p.yurusu)delete p.yurusu[p.i];save();en=[];queue=[];kills=chain=0;next=0;boss=null
- planWaves();nareta()
+ planWaves()
  if(!p.i)teach('start',()=>{});if(spot[6]&&(!p.i||chapters[p.i-1][6]!==spot[6]||p.i===14))teach('ken'+spot[6],()=>{})
  if(mineuchi())teach('mine',()=>{})
 }
@@ -3599,19 +3636,19 @@ function michiText(){
  return '<p><small>芯 '+Math.round(m.shin/m.uchi*100)+'％　最長 '+m.ren+' 連'+(m.kata?'　形斬り '+m.kata+' 回':'')+(p.yurusu?.[p.i]?'　見逃し '+p.yurusu[p.i]+' 人':'')+'</small></p>'
 }
 function fell(e,ok){
- kills++
+ if(!e.machi)kills++
  if(e.horde&&!queue.length&&!en.some(v=>v.dead===undefined))Shukou.close()
 }
 // 前に倒れた所では、少しだけ相手がゆっくり見える。
-function nareta(){if(nare())effect('say',M,H*.27,1.6,{text:'目が慣れてきた。動きが見える'})}
 const jogen={空振り:'「！」が光るまで待ってから触る。',斬り遅れ:'輪が白くなった相手から先に。指は離さず払う。',はじき遅れ:'青い「！」を先に。触るだけで弾き返せる。',受け遅れ:'輪が先に減る「！」から、順に触る。',押し負け:'上へ長く払うか、何度も触って押し返す。',早い:'「一閃」の字が出るまで触らない。',抜き遅れ:'「一閃」が出たら、どこでもいいからすぐ触る。','引くのが早い！':'「引け」の字が出てから、下へ払う。'}
 function jogenText(){
  const w=Object.entries(p.wake||{}).sort((a,b)=>b[1]-a[1])[0]?.[0]
  return jogen[w]?'<p><b>次は</b>　'+jogen[w]+'</p>':''
 }
 function roadEnd(){return trial==='hate'?hateNext():trial?intro():camp()}
-function camp(yasumi=false){side=false;loadChapter();go('camp');delete p.snap;p.step='camp';if(kills)p.taore=null;save()
- let a=paper(yasumi?(p.i<14?p.days+'日目の朝':'次の朝'):p.phase==='king'?'玉座の前':!kills?'道中突破':p.i>=14?kills+'人を掃いて通した':p.i===11?kills+'人の影を越えた':mineuchi()?kills+'人を峰打ち　道中突破':p.i===9?kills+'人を退けた　道中突破':kills+'人斬り　道中突破',(yasumi?'<p>「'+yoru(p.i)+'」</p>':'')+status()+(yasumi?'':michiText())+ayaui());const omoi=p.hurt>1;let can=sides[p.i]&&!p.visited
+let asa=false
+function camp(yasumi=false){asa=yasumi;side=false;loadChapter();go('camp');delete p.snap;p.step='camp';if(kills)p.taore=null;save()
+ let a=paper(yasumi?(p.i<14?p.days+'日目の朝':'次の朝'):p.phase==='king'?'玉座の前':!kills?'道中突破':p.i>=14?kills+'人を掃いて通した':p.i===11?kills+'人の影を越えた':mineuchi()?kills+'人を峰打ち　道中突破':p.i===9?kills+'人を退けた　道中突破':kills+'人斬り　道中突破',(yasumi?'<p>「'+yoru(p.i)+'」</p>':'')+status()+(yasumi?'':michiText())+ayaui());const omoi=p.hurt>=inochi()-1;let can=sides[p.i]&&!p.visited
  const susumu=['進む　'+enc[3],()=>intro(),omoi?'':'main'],yasumu=p.hurt&&['休む　一日で傷を一つ治す',()=>{p.hurt--;p.days++;camp(true)},omoi?'main':'']
  nav(a,[omoi?yasumu:susumu,omoi?susumu:yasumu,can&&['寄り道　'+sides[p.i][3],()=>{side=true;p.visited=true;intro()}]])
  if(can&&!db.known.side&&opt.help){a.remove();teach('side',camp)}
@@ -3620,7 +3657,7 @@ function intro(){loadChapter();go('intro');if(side){p.days++;save()}Sound.fire('
 let speaker=0
 function meet(){if(trial)return fight();go('meet');let lines=opt.story?parts(enc[9]):[],i=0;if(lines.length>1)skipButton(()=>fight());function show(){speaker=i%2;let a=paper(speaker?'源蔵':enc[3],lines[i]||'');nav(a,[[i+1<lines.length?'次へ':'いざ',()=>++i<lines.length?show():fight(),'main']])}show()}
 function fight(reload=false){go('boss');if(chapters[p.i+1]&&!trial)img('haikei/'+chapters[p.i+1][1]);if(!reload&&!side){p.days++;delete p.snap;p.step='boss';p.base=[p.score,p.cores];save()}else if(reload)[p.score,p.cores]=p.base
- chain=stage=0;en=[];next=.5;p.wake={};nareta()
+ chain=stage=0;en=[];next=.5;p.wake={}
  boss={kind:enc[4],big:true,hp:enc[5],x:M,y:.52,d:1,phase:0,run:1,at:0,active:false,hit:-5}
  en=[boss];Tachi.hajime(boss,.55)
  if(p.i>=14&&!side&&p.phase!=='pupil'){if(p.i===14){effect('say',M,H*.225,1.2,{text:parts(enc[10])[1]});boss.final=1.35;teach('broom',()=>{})}else {boss.dragon=true;boss.round=0}}
@@ -3638,20 +3675,20 @@ let ugoki=null
 function sasoi(){
  if(ugoki||state!=='focus'||Shukou.duelBusy())return ugoki||[]
  ugoki=[];const a=t+max(.35,(wait-t)*.15),b=wait-.4
- for(let i=pick([1,2,2,3]);i>0&&b>a;i--){const at=rnd(a,b);if(ugoki.every(u=>abs(u.at-at)>.62))ugoki.push({at,tori:Math.random()<.45})}
+ for(let i=pick(nan().sasoi);i>0&&b>a;i--){const at=rnd(a,b);if(ugoki.every(u=>abs(u.at-at)>.62))ugoki.push({at,tori:Math.random()<.45})}
  return ugoki
 }
 function drawNow(offset=0){
- if(state==='focus'&&!p.i&&!trial&&!p.machi){p.machi=true;Sound.fire('pull');effect('say',M,H*.62,1.5,{text:'「まだだ。字が出るまで待て」'});wait=t+rnd(2.2,4);ugoki=null;return}
+ const matsu=p.i+'/'+(side?'yori':p.phase||0);if(state==='focus'&&!trial&&(!p.i&&nanNow()<3&&!p.machi||!nanNow()&&p.machi!==matsu)){p.machi=matsu;Sound.fire('pull');effect('say',M,H*.62,1.5,{text:'「まだだ。字が出るまで待て」'});wait=t+rnd(2.2,4);ugoki=null;return}
  if(state==='focus')return miss((wait-t).toFixed(2)+'秒 早い！');let a=t+offset;if(a<.1)return miss('字より早い！');let b=lag[spot[6]],s=a+b,lim=limit()
- result={a,b,s,lim,bonus:(s<.2?1000:s<.3?500:s<.4?200:0)+Math.round(max(0,lim-s)*500),label:s<.2?'神速':s<.3?'迅雷':s<.4?'見事':'勝負あり'}
+ result={a,b,s,lim,bonus:(s<.2?1000:s<.3?500:s<.4?200:0)+Math.round(max(0,min(lim,lim/nanX('iai'))-s)*500),label:s<.2?'神速':s<.3?'迅雷':s<.4?'見事':'勝負あり'}
  if(s>limit())return miss((s-limit()).toFixed(2)+'秒 遅れ')
  go('draw');Sound.fire('pull');if(!b)win()}
-function miss(reason){if(reason.includes('遅れ'))p.oku=(p.oku||0)+1;go('miss');p.reason=reason;Sound.fire('pull')}
-function hurt(reason){const wk=reason.includes('早い！')&&!reason.includes('引く')?'早い':reason.includes('秒 遅れ')?'抜き遅れ':reason;(p.wake??={})[wk]=(p.wake[wk]||0)+1;if(hand)hand.breakChain=true;chain=0;p.damaged=true;p.hurt++;p.reason=reason;shake=14;flash=-.65;Sound.fire('pain');buzz([40,30,45]);effect('pain',M,H*.79,.85,{reason});if(side||p.hurt>=K.life){p.lost=state==='road'?'road':'boss';p.nin0=state==='road'?[kills,total]:null;if(!side){const at=p.i+'/'+(p.phase||0)+'/'+p.lost;p.taore={at,n:p.taore?.at===at?p.taore.n+1:1}}go('down');shake=12;flash=-.65;if(p.hurt>=K.life){p.days+=K.sleep;p.hurt=0}p.step=side?'camp':'down';if(side)delete p.snap}save()}
-function fallen(){if(trial==='hate')return hateResult();if(trial){let a=paper(p.reason,'何度でも試せます。旅の続きは変わりません。');nav(a,[['もう一度',()=>spar(trial),'main'],['試し斬りへ',()=>{title();tryIt()}],['題へ戻る',title]]);return}let a=paper(p.reason,side?'寄り道はここまで。道に戻ろう。':'五日寝込んで傷が治った。'+(p.nin0?'　'+p.nin0[1]+'人中 '+p.nin0[0]+'人まで斬った。':'')+jogenText());nav(a,[[side?'先へ':p.lost==='road'?'道中から再戦':'もう一度挑む',side?camp:p.lost==='road'?()=>road():()=>fight(),'main'],['題へ戻る',title]])}
+function miss(reason){go('miss');p.reason=reason;Sound.fire('pull')}
+function hurt(reason){const wk=reason.includes('早い！')&&!reason.includes('引く')?'早い':reason.includes('秒 遅れ')?'抜き遅れ':reason;(p.wake??={})[wk]=(p.wake[wk]||0)+1;if(hand)hand.breakChain=true;chain=0;p.damaged=true;p.hurt++;p.reason=reason;shake=14;flash=-.65;Sound.fire('pain');buzz([40,30,45]);effect('pain',M,H*.79,.85,{reason});if(side||p.hurt>=inochi()){p.lost=state==='road'?'road':'boss';p.nin0=state==='road'?[kills,total]:null;if(!side){const at=p.i+'/'+(p.phase||0)+'/'+p.lost;p.taore={at,n:p.taore?.at===at?p.taore.n+1:1}}go('down');shake=12;flash=-.65;if(p.hurt>=inochi()){p.days+=K.sleep;p.hurt=0}p.step=side?'camp':'down';if(side)delete p.snap}save()}
+function fallen(){if(trial==='hate')return hateResult();if(trial){let a=paper(p.reason,'何度でも試せます。旅の続きは変わりません。');nav(a,[['もう一度',()=>spar(trial),'main'],['試し斬りへ',()=>{title();tryIt()}],['題へ戻る',title]]);return}const saisen=()=>p.lost==='road'?road():fight();let a=paper(p.reason,side?'寄り道はここまで。道に戻ろう。':'五日寝込んで傷が治った。'+(p.nin0?'　'+p.nin0[1]+'人中 '+p.nin0[0]+'人まで斬った。':'')+jogenText());nav(a,[[side?'先へ':p.lost==='road'?'道中から再戦':'もう一度挑む',side?camp:saisen,'main'],!side&&['難易度を変える',()=>nanKami(fallen)],['題へ戻る',title]])}
 function win(){
- p.taore=null;p.oku=0;kuzure=true;go('win');Sound.fire('draw');buzz(30);flash=.6;spark(M,H*.5,2);if(!trial)db.book[enc[3]]=enc[4];p.score+=result.bonus
+ p.taore=null;kuzure=true;go('win');Sound.fire('draw');buzz(30);flash=.6;spark(M,H*.5,2);if(!trial)db.book[enc[3]]=enc[4];p.score+=result.bonus
  if(!side)p.times.push(+sec(result.s))
  let refill=Number(side||['gatekeeper','balza','garam','demonlord','voiddragon'].includes(enc[4]))+Number(result.s<.2)
  p.stock=min(3,p.stock+refill);p.step=side?'camp':'won';p.result=result;delete p.snap;save()}
@@ -3957,13 +3994,14 @@ function kuruJun(band,nokori){
 }
 function mobLaunch(){
  const first=queue[0],band=queue.splice(0,first.n),nokori=en.filter(e=>e.dead===undefined)
+ Shukou.machiYokeru(band,nokori)
  if(first.tut){
   const land=t+max(...band.map(o=>o.run*.8+o.start+o.windup))
   for(let e of band){e.run*=.8;e.at=t+e.start;e.ready=land-e.windup;en.push(e)}
  }else{
   // 着いた者から次々に灯す。全員が揃うのは待たない。
   let list=first.sk&&first.sk!=='chiri'?band.slice().sort((a,b)=>a.ord-b.ord):first.trait==='kou'?band.slice().sort((a,b)=>a.ord-b.ord):kuruJun(band,nokori)
-  const m=master(),okure=Shukou.okure(list,m)
+  const m=isogi(),okure=Shukou.okure(list,m)
   const maze=!first.sk&&band.some(e=>e.katai||e.muki!==undefined)?.38:0
   list.forEach((e,k)=>{
    e.member=k;if(first.sk==='chiri'&&first.trait!=='kou')e.ord=k
@@ -3991,11 +4029,15 @@ function mobCall(band,e){
  const missile=band.find(q=>q.shot)
  Sound.fire('step',{kind:e.kind,x:e.x})
  const lesson=()=>{if(band.length>1&&p.i!==0&&!p.fudeHon)hint('both','指を離さず、折り返して斬れ')}
- if(e.trait)teach(e.trait,()=>{})
- else if(band.some(e=>e.katai))teach('iwa',()=>{})
- else if(band.some(e=>e.muki!==undefined))teach('tate',()=>{})
- else if(e.sk&&p.i)teach('kata',()=>{})
- else if(missile)teach('throw',lesson);else lesson()
+ const oshieru=()=>{
+  if(e.trait)teach(e.trait,()=>{})
+  else if(band.some(e=>e.katai))teach('iwa',()=>{})
+  else if(band.some(e=>e.muki!==undefined))teach('tate',()=>{})
+  else if(e.sk&&p.i)teach('kata',()=>{})
+  else if(missile)teach('throw',lesson);else lesson()
+ }
+ // 教えは一度に一つ。止めずに出す時は、町の人の教えを読む間、ほかは次の組へ回す。
+ if(band.some(q=>q.machi)&&!db.known.machi&&!trial&&opt.help)teach('machi',()=>{if(tomeru())oshieru()});else oshieru()
 }
 function mobLight(e){
  const band=en.filter(q=>q.group===e.group&&q.dead===undefined)
@@ -4003,9 +4045,10 @@ function mobLight(e){
  if(!band.some(q=>q.hajime!==undefined)&&!e.hata)mobCall(band,e)
  if(e.hata){e.active=false;e.span=Infinity;pos(e);return}
  e.active=true
- if(e.shot){e.muzzle=Forge.origin(Forge.locate(e));Sound.fire('throw',{x:e.x,kind:e.kind,shot:e.shot})}
  e.warn=windowTime()+.141+(e.sk?Shukou.extra(e):0)
  e.span=e.tut?Infinity:e.warn+max(0,e.member*swarm.slot*master()-(t-(e.hajime??t)))+(e.yutori||0)
+ // 投げ手の手元は、持ち時間が決まってから測る。先に測ると場所が壊れ、玉が画面の角に出る。
+ if(e.shot){e.muzzle=Forge.origin(Forge.locate(e));Sound.fire('throw',{x:e.x,kind:e.kind,shot:e.shot})}
  pos(e)
  if(!e.tut)Sound.fire('hi',{x:e.cx,chain:e.member})
 }
@@ -4039,7 +4082,7 @@ function swarmStep(){
   return
  }
  // 残りが三人になったら、もう次の組が走り込む。
- if(queue.length&&!head.tut&&live.length<=(p.i||trial?3:2)&&live.every(e=>e.active)&&queue[0].rest<.4){mobLaunch();return}
+ if(queue.length&&!head.tut&&live.length<=(!nanNow()?1:p.i||trial?3:2)&&live.every(e=>e.active)&&queue[0].rest<.4){mobLaunch();return}
  if(paused)return
  const kuru=live.filter(e=>!e.called)
  // 灯った分を斬り終えたら、走り込む足を速める。
@@ -4359,7 +4402,8 @@ function karaburi(h){
   if(++hayai<3){say([...Shukou.list(),...Tachi.list()].length?'空振り。「！」を狙え':'まだ早い。「！」が光ってから');chain=0;Tachi.hazusu();return}
  }
  hayai=0
- if(p.i<3&&!trial&&p.oome!==p.i+state){p.oome=p.i+state;chain=0;return say('空振り。次は傷になる')}
+ if((nanNow()===1||p.i<3&&nanNow()===2)&&!trial&&p.oome!==p.i+state){p.oome=p.i+state;chain=0;return say('空振り。次は傷になる')}
+ if(!nanNow()){chain=0;return say('空振り')}
  hurt('空振り')
 }
 // 弾いた直後と斬られた直後の触りは、空振りに数えない。
@@ -4446,6 +4490,7 @@ cv.onpointercancel=e=>{Taisen.hanasu();if(state==='album')turntable.hold=null;if
 document.addEventListener('visibilitychange',()=>{if(document.hidden){savePoint();if($('#pause'))pause()}else{lastView=-1;Forge.revive();checkRev()}Sound.update()})
 function step(dt){
  if(paused)return
+ if(p&&!trial&&['road','boss','focus','signal'].includes(state)&&nanNow()<(p.nanMin??2))p.nanMin=nanNow() // 記録に残るのは、戦った中でいちばん下の段
  T+=dt;flash*=Math.exp(-dt*13);shake*=Math.exp(-dt*11)
  for(let e of fx)e.a+=dt;fx=fx.filter(e=>e.a<e.life)
  if(freeze>0){freeze-=dt;return}
@@ -4530,7 +4575,7 @@ function choose(i,wave,left,memo){
  }
  let list=S.plan[i];if(!list?.length)return null
  let from=(wave-1)>>1
- if(p.mode==='tatsujin'&&wave%4===3){list=S.all;from+=i}
+ if((p.mode==='tatsujin'||nanNow()>2)&&wave%4===3){list=S.all;from+=i}
  let key=list[from%list.length],[form,trait='']=key.split(':')
  let n=S.size[form].filter(v=>v<=left&&fits(left-v))
  if(!n.length)return null
@@ -4539,7 +4584,7 @@ function choose(i,wave,left,memo){
 const yama=i=>{const k=S.yama[i];if(!k)return null;const [form,trait='']=k.split(':');return {form,trait,n:10}}
 // 並びの無い組にも、見た目どおりの手ごたえを混ぜる。岩は硬く、盾は向きが要る。
 function mazeru(band,i){
- if(trial==='rush'||i<5)return
+ if(trial==='rush'||i<5||!nanNow())return
  for(const e of band.filter(e=>e.kind==='golem'&&!e.shot).slice(0,3))e.katai=1
  if(i===6||i===8){const m=+(Math.random()<.5);for(const e of band.filter(e=>e.kind==='hei'&&!e.shot).slice(0,4))e.muki=m}
 }
@@ -4635,22 +4680,63 @@ function okure(list,m){
  })
 }
 const extra=e=>S.extra[e.trait]||0
+// 町の人を、手ごわい趣向の無い組に一人ずつ混ぜる。一つ目の組と最後の十人には入れない。
+const nakaNi=b=>b.filter(e=>!e.shot&&!e.katai&&!e.baku&&(!b[0].sk||b[0].sk==='chiri'||e.ord>0&&e.ord<b.length-1))
+function machiIreru(queue,i){
+ if(!machiTable[i])return
+ const kumi=[...new Set(queue.map(e=>e.group))].map(k=>queue.filter(e=>e.group===k)).filter((b,k)=>k&&b.length>6&&!b[0].tut&&!b[0].yama&&b[0].sk!=='ryou'&&(!b[0].trait||['iwa','tate','baku'].includes(b[0].trait))&&nakaNi(b).length)
+ // 道筋の線が町の人に重ならないよう、散らばった組を先に選ぶ。
+ const chira=kumi.filter(b=>!b[0].sk||b[0].sk==='chiri'),kai0=i<8?nan().machi?.[0]??1:nan().machi?.[1]??1;if(chira.length>=kai0)kumi.splice(0,kumi.length,...chira)
+ const kai=min(kumi.length,i<8?nan().machi?.[0]??1:nan().machi?.[1]??1)
+ for(let k=0;k<kai;k++){
+  const b=kumi[Math.floor((k+.5)*kumi.length/kai)]
+  const e=pick(nakaNi(b));delete e.muki;Object.assign(e,{hata:true,machi:true,kind:'a:'+machiTable[i][0],kage:false,shade:0,route:pick(['dash','surge'])})
+  for(const q of b)q.yutori=(q.yutori||0)+.2
+ }
+}
+// 前の組の残りと重なる所に町の人が来る時は、同じ組の離れた者と入れ替える。
+function machiYokeru(band,nokori){
+ const e=band.find(e=>e.machi);if(!e||!nokori.length)return
+ const far=v=>min(...nokori.map(q=>hypot(q.x-v.x,(q.row-v.row)*H)));if(far(e)>=70)return
+ const c=nakaNi(band).filter(v=>v!==e).sort((a,b)=>far(b)-far(a))[0];if(!c||far(c)<=far(e))return
+ for(const k of ['hata','machi','kind','kage','shade','route','muki']){const v=e[k];e[k]=c[k];c[k]=v}
+}
+// 斬らずに通せた町の人から、食べ物をもらう。
+function morau(e){
+ const [,mono,koto,shirushi]=machiTable[p.i]||machiTable[3];let s
+ if(p.hurt){p.hurt--;s='傷が一つ治った'}else if(p.i>=3&&p.stock<3){p.stock++;s='札が一枚戻った'}else{p.score+=1000;s='腹いっぱい　+1000'}
+ effect('waza',M,max(118+safeTop,H*.2),1.35,{text:mono,sub:s,gold:true});effect('say',M,H*.79,1.8,{text:koto})
+ effect('meshi',e.cx,e.cy-44,.7,{shirushi});Sound.fire('nasake')
+}
+// 食べ物の絵。
+function meshi(shirushi,r){
+ if(shirushi===1){line(-r*.55,r*.75,r*.5,-r*.8,'#8a5a2c',r*.13);['#f3b9b4','#fff8ea','#a9c983'].forEach((c,i)=>{const u=.42-i*.42;dot(-u*r*.62,u*r*.95-r*.08,r*.33,'#2b1c14');dot(-u*r*.62,u*r*.95-r*.08,r*.27,c)})}
+ else if(shirushi===2){poly('#2b1c14',[-r*.36,-r*.72],[r*.36,-r*.72],[r*.36,r*.78],[-r*.36,r*.78]);poly('#7fa35c',[-r*.29,-r*.62],[r*.29,-r*.62],[r*.29,r*.7],[-r*.29,r*.7]);line(-r*.29,0,r*.29,0,'#4f7038',r*.1);poly('#c9a26a',[-r*.16,-r*.9],[r*.16,-r*.9],[r*.16,-r*.62],[-r*.16,-r*.62])}
+ else{poly('#2b1c14',[0,-r*.86],[r*.24,-r*.76],[r*.86,r*.42],[r*.68,r*.72],[-r*.68,r*.72],[-r*.86,r*.42],[-r*.24,-r*.76]);poly('#fffdf4',[0,-r*.75],[r*.18,-r*.67],[r*.74,r*.42],[r*.6,r*.62],[-r*.6,r*.62],[-r*.74,r*.42],[-r*.18,-r*.67]);poly('#22301f',[-r*.3,r*.06],[r*.3,r*.06],[r*.3,r*.62],[-r*.3,r*.62])}
+}
+function machiShirushi(e){
+ const u=ease((t-(e.cue??t))*4),s=(machiTable[p.i]||machiTable[3])[3]
+ local(e.cx,e.cy-50+2.5*sin(t*3.4+e.phase),0,()=>{
+  g.scale(u,u);poly('#10131d',[-9,20],[9,20],[0,34]);dot(0,0,26,'#10131d');dot(0,0,23,'#5f9447');dot(0,0,19.5,'#f6ead0');poly('#5f9447',[-6,21],[6,21],[0,29])
+  if(e.kizu)txt('怖',0,0,20,'#7a3a2a','f');else meshi(s,17)
+ })
+}
 // 残りが降参した者だけになったら、武器を置いて去る。
 function release(band){
  if(!band.length||!band.every(e=>e.hata&&e.called&&e.dead===undefined))return false
  if(band[0].yurushi===undefined){for(let e of band)e.yurushi=t+.36;return true}
  if(t<band[0].yurushi)return true
- let good=0
+ let good=0,moratta=false
  for(let e of band){
   pos(e);e.dead=e.hit=t;e.ok=true;e.saru=true;e.plane=0;e.flyX=(e.x<M?-1:1)*1.25;e.loft=.02;e.spin=0;fell(e,true)
-  if(!e.kizu)good++
+  if(e.machi){if(!e.kizu){moratta=true;morau(e)}}else if(!e.kizu)good++
  }
  if(good){
   if(!trial){p.yurusu??={};p.yurusu[p.i]=(p.yurusu[p.i]||0)+good}
   p.score+=good*S.spare
   effect('waza',M,H*.2,1.05,{text:'見逃した',sub:good+'人　+'+good*S.spare});Sound.fire('nasake')
  }
- next=t+.42;return true
+ next=t+(moratta?1.05:.42);return true
 }
 // ---- 指が触れた時 ----
 function newStroke(h){h.no=++strokeNo;h.path=[{x:h.x,y:h.y}];h.len=0}
@@ -4678,9 +4764,9 @@ const off=(a,muki)=>{let d=abs(a-(muki?pi/2:0))%pi;return min(d,pi-d)}
 function halt(h,q){
  if(state!=='road')return false
  for(let e of en)if(e.hata&&e.dead===undefined&&e.called){
-  pos(e);if(along(h.last,q,e)>25)continue
+  pos(e);const d=along(h.last,q,e);if(d>25||e.machi&&en.some(v=>v.active&&v.dead===undefined&&along(h.last,q,v)<d))continue
   sorry(e);chain=0;p.score=max(0,p.score-S.mate);hand=null
-  effect('say',M,H*.79,.95,{text:p.i<14?'待て。もう降参している':'おっと、すまん'});Sound.fire('tome',{x:e.cx});shake=5;buzz([15,25,15]);return true
+  effect('say',M,H*.79,.95,{text:e.machi?'危ない！　町の人だ':p.i<14?'待て。もう降参している':'おっと、すまん'});Sound.fire('tome',{x:e.cx});shake=5;buzz([15,25,15]);return true
  }
  return false
 }
@@ -4739,7 +4825,7 @@ function partial(e,v,h){
 const reach=()=>[42,46,48,51,54,58,67][spot[6]]
 function free(e,h,angle,why){
  // 剣の力が届いた一人。白旗にも届いてしまう。
- if(e.dead!==undefined||e.group!==undefined&&!e.called)return false
+ if(e.dead!==undefined||e.machi||e.group!==undefined&&!e.called)return false
  if(e.hata){if(why==='nami'&&!e.kizu){sorry(e);p.score=max(0,p.score-S.mate);effect('say',M,H*.79,1,{text:'しまった、剣が止まらん！'});Sound.fire('tome',{x:e.cx})}return false}
  if(!e.active||e.nagare===h.no)return false
  e.nagare=h.no;pos(e)
@@ -4829,7 +4915,7 @@ function begin(e){
  if(!e.tc)return false
  if(!e.big||e.opening||!e.dragon&&(e.tamaDone||stage>1))return false
  const k=spec(e);if(!k||!e.dragon&&!k[2]&&p.phase!=='king'&&e.hp===enc[5])return false
- Object.assign(e,{busy:true,block:true,shot:k[0],barrage:1,at:t,run:.36*master(),loaded:0,active:false,windup:.4,x:M,y:.5,form:'crown',dir:pick([-1,1]),muki:undefined})
+ Object.assign(e,{busy:true,block:true,shot:k[0],barrage:1,at:t,run:.36*isogi(),loaded:0,active:false,windup:.4,x:M,y:.5,form:'crown',dir:pick([-1,1]),muki:undefined})
  e.d=+(e.dir>0);e.muzzle=null
  return true
 }
@@ -4897,7 +4983,7 @@ function duelTick(){
   for(const X of two?[104,286]:[[104,286,195][duel.no%3]]){
    tama.push({tama:true,shot,x0:M,y0:H*.31,X,Y:H*(two?.71:[.7,.66,.74][duel.no%3]),cx:M,cy:H*.31,active:true,cue:t,span:windowTime()+.4,l:0,sign:X<M?-1:1,h:60,no:duel.no++,total:1});duel.left--
   }
-  duel.next=t+.72*master();Sound.fire('throw',{x:M,kind:enc[4],shot})
+  duel.next=t+.72*isogi();Sound.fire('throw',{x:M,kind:enc[4],shot})
  }
  for(const o of tama){
   const time=max(0,t-o.cue);o.l=cl(time/o.span)
@@ -4921,6 +5007,8 @@ function duelTouch(a,b){
  }
 }
 // ---- 絵 ----
+// 二人を結ぶ線の近くに、斬ってはいけない人がいるか
+function fusagu(a,b){return en.some(e=>{if(!e.hata||!e.called||e.dead!==undefined)return false;const X=b.cx-a.cx,Y=b.cy-a.cy,u=cl(((e.cx-a.cx)*X+(e.cy-a.cy)*Y)/(X*X+Y*Y||1));return hypot(a.cx+X*u-e.cx,a.cy+Y*u-e.cy)<34})}
 function guide(){
  // 並びを一筆でたどる道筋を、合図が出てすぐの間だけ薄く見せる。
  if(state!=='road'||!en[0]?.horde)return
@@ -4937,11 +5025,11 @@ function guide(){
  local(0,0,0,()=>{
   g.lineCap='round'
   for(let i=1;i<seq.length;i++){
-   const a=seq[i-1],b=seq[i],d=hypot(b.cx-a.cx,b.cy-a.cy);if(d>170||d<57)continue
+   const a=seq[i-1],b=seq[i],d=hypot(b.cx-a.cx,b.cy-a.cy);if(d>170||d<57||fusagu(a,b))continue
    const c=(b.cx-a.cx)/d,s=(b.cy-a.cy)/d
    line(a.cx+c*28,a.cy+s*28,b.cx-c*28,b.cy-s*28,'#2a1a12aa',5);line(a.cx+c*28,a.cy+s*28,b.cx-c*28,b.cy-s*28,'#ffe6a0',2.1)
   }
-  if(all.every(e=>e.called)){
+  if(all.every(e=>e.called)&&!seq.some((b,i)=>i&&fusagu(seq[i-1],b))){
    const u=(band[0].tut?cl(age/1.5):(age*(jun?1.1:1.5))%1)*(seq.length-1)*.999,i=Math.floor(u),a=seq[i],b=seq[min(i+1,seq.length-1)]
    if(a&&b)dot(mix(a.cx,b.cx,u-i),mix(a.cy,b.cy,u-i),6.5,'#fffbe6')
   }
@@ -4959,11 +5047,12 @@ function under(){
    for(let d of [-1,1]){poly('#10131d',[d*(50+k),-16],[d*(75+k),0],[d*(50+k),16]);poly('#f4fbff',[d*(53+k),-10],[d*(69+k),0],[d*(53+k),10])}
   })
   // 並びの組は、これから来る場所を小さく見せる。
-  if(e.horde&&!e.called&&!e.tut&&e.sk&&e.sk!=='chiri')local(e.x,e.row*H,0,()=>{dot(0,0,14,'#10131dbb');g.strokeStyle='#ffe399aa';g.lineWidth=2;g.beginPath();g.arc(0,0,14,0,2*pi);g.stroke();dot(0,0,4,'#ffe399')})
-  if(e.hata&&e.called)flag(e)
+  if(e.horde&&!e.called&&!e.tut&&!e.machi&&e.sk&&e.sk!=='chiri')local(e.x,e.row*H,0,()=>{dot(0,0,14,'#10131dbb');g.strokeStyle='#ffe399aa';g.lineWidth=2;g.beginPath();g.arc(0,0,14,0,2*pi);g.stroke();dot(0,0,4,'#ffe399')})
+  if(e.hata&&e.called&&!e.machi)flag(e)
  }
 }
 function over(){
+ for(const e of en)if(e.machi&&e.called&&e.dead===undefined&&state==='road')machiShirushi(e)
  if(state==='road')for(let e of en)if(e.active&&e.dead===undefined){
   const n=(e.katai||0)+(e.uke||0);if(!n)continue
   const m=n+1;for(let i=0;i<m;i++){const x=e.cx+(i-(m-1)/2)*15,y=e.cy+35;poly('#15161c',[x,y-8],[x+7,y],[x,y+8],[x-7,y]);poly(i<n?(e.uke?'#8deaff':'#d9b68a'):'#ff7a4e',[x,y-5.4],[x+4.7,y],[x,y+5.4],[x-4.7,y])}
@@ -4993,6 +5082,8 @@ function paintFx(e,u){
  const {x,y,k}=e,q=1-u
  if(k==='kamae'){const n=min(2,Math.floor(u*3)),v=u*3-n;local(x,y,0,()=>{bladeInk(0,0,104,92,'#10131dd8');g.scale(1.25-.25*ease(v*3),1.25-.25*ease(v*3));txt('参弐壱'[n],0,0,58,gold,'f',3)});return true}
  if(k==='shime'&&e.a<.2)return true
+ // もらった食べ物は、上の傷の印へ飛んでいく。
+ if(k==='meshi'){const v=ease(u);local(mix(x,111,v),mix(y,38+max(0,safeTop-12),v)-70*sin(pi*v),4*v,()=>meshi(e.shirushi,mix(22,9,v)));return true}
  if(k==='waza')local(x,y,-.05,()=>{
   const z=opt.soft?1:1+.3*(1-ease(u*6));g.scale(z,z);bladeInk(0,2,e.gold?292:236,e.gold?74:62,'#11131df0',-.005)
   if(e.gold){line(-132,-31,134,-30,gold,1.5);line(-134,34,131,33,gold,1.1)}
@@ -5031,7 +5122,7 @@ function clear(){duel=null;tama=[];nami=null;slowUntil=closing=-1}
 function close(){closing=T+1.55;if(trial==='hate')warmFor(hateMichi[(p.men+1)%hateMichi.length]);slow(.62);effect('shime',M,H*.4,1.3,{n:trial==='hate'?p.nin+kills:kills});Sound.fire('shime');buzz([20,40,60])}
 const closed=()=>T>=closing
 function repair(e){if(e.barrage){e.barrage=0;e.busy=false;e.shot=false;e.block=false;e.loaded=0}}
-return {yama,mazeru,mahou,duelBusy,duelSafe,duelTick,duelTouch,sweep,close,closed,choose,places,dress,basho,announce,okure,extra,release,newStroke,trace,halt,catches,touching,reach,after,lift,pace,tick,begin,volley,guide,under,over,drawTama,paintFx,paintNami,clear,repair,slow,fits,off,list:()=>tama,busy:()=>!!nami}
+return {machiIreru,machiYokeru,morau,yama,mazeru,mahou,duelBusy,duelSafe,duelTick,duelTouch,sweep,close,closed,choose,places,dress,basho,announce,okure,extra,release,newStroke,trace,halt,catches,touching,reach,after,lift,pace,tick,begin,volley,guide,under,over,drawTama,paintFx,paintNami,clear,repair,slow,fits,off,list:()=>tama,busy:()=>!!nami}
 })()
 // 大将の立ち回り。間合いを取って動き、型（足さばきと刃の列）で攻め、崩れたら追い斬りを受ける。
 // 型の一手は [足, 種, 前の手からの間（倍）]
@@ -5095,7 +5186,7 @@ const Tachi=(()=>{
 const S=tachiTable,toku=new Set(['kieru','tobu','kakeru','tameru','damasu'])
 let ha=[],ban=0
 const lv=()=>p.phase==='king'?1:p.phase?.9:trial?.7:cl(.12+p.i/9)
-const mochi=()=>mix(1.08,.66,lv())*master()*(1+.17*nare())
+const mochi=()=>mix(1.08,.66,lv())*master()
 const aida=()=>mix(.42,.2,lv())*master()
 const ashi=e=>S.ashi[e.kind]||[.62,1.25,1]
 // ---- 体の置き場。前の置き場から次の置き場へ、時間で移る ----
@@ -5130,7 +5221,7 @@ function toru(e,ma){
  c.dan='ma';c.at=t;c.te=[];c.n=0;c.ima=undefined
  Object.assign(e,{busy:false,block:false,loaded:0,furu:undefined,opening:false,uso:false})
  // ときどき長く間を置く。
- const nagai=Math.random()<.16;c.ma=t+(ma??mix(.5,.2,lv())*rnd(.8,1.2)*(nagai?2:1))*yasumi*master()
+ const nagai=Math.random()<.16;c.ma=t+(ma??mix(.5,.2,lv())*rnd(.8,1.2)*(nagai?2:1))*yasumi*isogi()
  ugoku(e,{x:d*w*rnd(.6,1),z:z*rnd(.75,1.1),kaku:n.kaku+d*rnd(.1,.2),h:['wolf','kasa','hero','goblin','narazu_warau'].includes(e.kind)?.2:0,f:e.kind==='ghost'?.75:1,y:e.dragon?.45:0},max(.26,c.ma-t))
 }
 // ---- 攻めを組む ----
@@ -5232,7 +5323,7 @@ function tick(){
  for(const o of ha)okiba(e,o)
  const osoi=ha.find(o=>t-o.cue>=o.span);if(osoi&&okureta(e,osoi))return
  if(c.dan==='tsuba'){
-  c.oshi-=dt*mix(.16,.27,lv());e.furu=t-1
+  c.oshi-=dt*mix(.16,.27,lv())/nanX('uke')**.5;e.furu=t-1
   if(c.oshi<=0||t-c.at>2.6)return maketa(e,'押し負け',M,H*.5)
   return
  }
@@ -5298,7 +5389,7 @@ function uke(o,v,h){
  p.score+=pts;ha=ha.filter(q=>q!==o);c.saigo=t
  strike(o.cx,o.cy,r,v.angle,o)
  effect('points',cl(o.cx+(o.cx<M?-40:40),70,W-70),max(o.cy-76,H*.27),.46,{r,pts,chain,block:o.block,nagare})
- for(const q of ha)q.span=max(q.span,t-q.cue+.34)
+ for(const q of ha)q.span=max(q.span,t-q.cue+.34*max(1,nanX('uke')))
  if(o.shu==='oi')return kiru(e,o,v,h)
  if(o.shu==='kujiku'){
   // 溜めをくじいた。
@@ -5609,8 +5700,8 @@ function stageGround(){
  const P=(x,y,z)=>[M+461*(x-pan)/z-mawari,eyeY+(height-y)*461/z]
  box(-36,-32,W+72,H+64,night?'#132137':'#926244')
  if(ready(a)){
-  let base=max(H*1.087,W*a.naturalHeight/a.naturalWidth)
-  let h=base*(1+close),w=h*a.naturalWidth/a.naturalHeight,x=cl(M-w*.5-pan*90-mawari,W+8-w,-8),y=eyeY-h*.416
+  let base=max(H*1.087,W*a.naturalHeight/a.naturalWidth,(H+17-eyeY)/.576) // 揺れても下に地の色が出ない大きさ
+  let h=base*(1+close),w=h*a.naturalWidth/a.naturalHeight,x=cl(M-w*.5-pan*90-mawari,W+16-w,-16),y=eyeY-h*.416
   if(!cut)g.drawImage(a,x,y,w,h)
   else{
    box(-26,-26,W+52,H+52,'#fffac4')
@@ -5901,8 +5992,8 @@ function hud(){
   line(-128,-19,139,-21,'#ecc37161',.8)
   line(-128,21,139,19,'#ecc37152',.8)
   txt(trial?'稽古':p.days+(p.i<14?'日目':'日'),-96,0,15.5,white,'h')
-  for(let i=0;i<K.life;i++){
-   let x=-47+i*21
+  const inoN=inochi();for(let i=0;i<inoN;i++){
+   let x=-47+i*42/(inoN-1)
    poly(i<p.hurt?'#8f4838':'#e8aa56',[x,-10],[x+8,0],[x,10],[x-8,0])
    poly(i<p.hurt?'#33191f':'#ffe6ac',[x,-7],[x+5,0],[x,7],[x-5,0])
    if(i<p.hurt)line(x-5,7,x+6,-8,'#d87d52',1.6)
@@ -6133,7 +6224,7 @@ function effects(){for(let e of fx){let {x,y,a,k}=e,u=a/e.life
  if(k==='pain'||k==='say'){brush(0,0,310,42,ink);txt(e.text||e.reason,0,0,20,k==='pain'?gold:white,'h')}
  },cl((1-u)*3))}
  if(flash<-.02){for(let i=0;i<6;i++){g.strokeStyle='#ac2418';g.lineWidth=16*i;g.globalAlpha=-flash*(opt.soft?.1:.37);g.strokeRect(0,0,W,H)}g.globalAlpha=1}
- if(!opt.soft&&flash>.01)box(0,0,W,H,'rgba(255,244,197,'+flash+')')
+ if(!opt.soft&&flash>.01)box(-40,-40,W+80,H+80,'rgba(255,244,197,'+flash+')')
 }
 
 function paint(){
@@ -6233,7 +6324,7 @@ function miruFuda(c,modoru){
 }
 
 // 全国の順位：段位・果てなし斬り・旅
-const juniNa={dan:'居合の段位',hate:'果てなし斬り',hon:'源蔵の旅',tatsujin:'達人の道'},juniSetsu={dan:'段位戦の点が多い順',hate:'斬った人数が多い順',hon:'日数が少ない順。同じ日数なら一太刀の合計が短い順',tatsujin:'日数が少ない順。同じ日数なら一太刀の合計が短い順'}
+const juniNa={dan:'居合の段位',hate:'果てなし斬り',hon:'源蔵の旅',tatsujin:'達人の道'},juniSetsu={dan:'段位戦の点が多い順',hate:'斬った人数が多い順',hon:'難易度が高い順。同じ難易度なら日数が少ない順',tatsujin:'難易度が高い順。同じ難易度なら日数が少ない順'}
 let juniModoru=null
 async function ranking(shu='dan',modoru){
  if(modoru)juniModoru=modoru
@@ -6246,9 +6337,9 @@ async function ranking(shu='dan',modoru){
  const line=(i,na,v,fn)=>{const d=document.createElement(fn?'button':'div');d.className='row'+(fn?' osu':'');const [x,y,z]=['i','span','b'].map(n=>d.appendChild(document.createElement(n)));x.textContent=i+1;y.textContent=na;z.textContent=v;if(fn)d.onclick=()=>{Sound.fire('board');fn()};out.append(d);return d}
  try{
   if(shu==='hon'||shu==='tatsujin'){
-   const r=await fetch(K.url+'?mode='+shu,{signal:AbortSignal.timeout(7000)}),data=await r.json();if(!data.ok||!a.isConnected)throw Error()
+   const data=await tanomu('tabijuni',{mode:shu,...window.ISSEN_TAMESHI?{tameshi:true}:{}});if(!a.isConnected)return
    out.textContent=data.juni.length?'':'まだ記録がありません。'
-   return data.juni.slice(0,50).forEach((r,i)=>line(i,r.name,r.days+'日 '+(+r.total).toFixed(2)+'秒'))
+   return data.juni.slice(0,50).forEach((r,i)=>line(i,r.name,nanido[r.nan].na+'　'+r.days+'日 '+(+r.total).toFixed(2)+'秒'))
   }
   const v=await tanomu('juni',{shu,kagi:db.kagi});if(!a.isConnected)return
   watashi.innerHTML=v.watashi?'<b>あなたは '+v.watashi+' 位</b>':''
@@ -6289,7 +6380,7 @@ function hikaeYomu(s){
  if(!n||typeof n!=='object'||Array.isArray(n))damena()
  miru(n,'',0)
  const r=n.run,hon=v=>Number.isInteger(v)&&v>=0&&v<=15
- if(r!=null&&(typeof r!=='object'||!hon(r.i)||!['hon','tatsujin'].includes(r.mode)||!Array.isArray(r.times)||r.marks!=null&&!Array.isArray(r.marks))||n.records!=null&&!Array.isArray(n.records)||['known','book','stamps'].some(k=>n[k]!=null&&(typeof n[k]!=='object'||Array.isArray(n[k]))))damena()
+ if(r!=null&&(typeof r!=='object'||!hon(r.i)||!['hon','tatsujin'].includes(r.mode)||!Array.isArray(r.times)||r.marks!=null&&!Array.isArray(r.marks)||[r.nan,r.nanMin].some(v=>v!=null&&!danOK(v)))||n.nan!=null&&!danOK(n.nan)||n.records!=null&&(!Array.isArray(n.records)||n.records.some(v=>!v||!['hon','tatsujin'].includes(v.mode)||!Array.isArray(v.times)||!v.times.every(Number.isFinite)||v.nan!==undefined&&!danOK(v.nan)))||['known','book','stamps'].some(k=>n[k]!=null&&(typeof n[k]!=='object'||Array.isArray(n[k]))))damena()
  return n
 }
 const aikotobaKaku=k=>k.match(/.{4}/g).join(' ')
@@ -6559,14 +6650,14 @@ function mark(){
 function summary(){
  const flags=p.marks[p.i]
  let a=paper(chapter(p.i)+'　'+spot[0],michi15()+seals(flags,p.i)+'<p>'+p.days+' 日　'+p.score+' 点　芯 '+p.cores+' 回</p>'+(practice?'':'<p>'+yokoku[p.i]+'</p>')+ayaui()+'<small>「速い」は抜き込みで0.50秒未満'+(p.i<3?'、「一筆」は並びを一筆で斬る':'')+'</small>')
- const rest=!practice&&p.hurt&&p.i<15&&['休む　一日で傷を一つ治す',()=>{p.hurt--;p.days++;save();summary()},p.hurt>1?'main':'']
- nav(a,[rest&&p.hurt>1&&rest,[practice?'章選びへ':p.i===15?'最後の場面へ':'次の章へ',advanceChapter,rest&&p.hurt>1?'':'main'],rest&&p.hurt<2&&rest,['題へ戻る',()=>{if(!practice){if(p.i===15)p.step='ending';save()}title()}]])
+ const rest=!practice&&p.hurt&&p.i<15&&['休む　一日で傷を一つ治す',()=>{p.hurt--;p.days++;save();summary()},p.hurt>=inochi()-1?'main':''],omoi=p.hurt>=inochi()-1
+ nav(a,[rest&&omoi&&rest,[practice?'章選びへ':p.i===15?'最後の場面へ':'次の章へ',advanceChapter,rest&&omoi?'':'main'],rest&&!omoi&&rest,['題へ戻る',()=>{if(!practice){if(p.i===15)p.step='ending';save()}title()}]])
 }
 // 序から十五までの道。今いる所を朱で。
 const michi15=()=>'<div class="michi">'+kan.map((s,i)=>'<i class="'+(i===p.i?'ima':i<p.i?'sumi':'')+'">'+(i===p.i?s:'')+'</i>').join('')+'</div>'
-const ayaui=()=>!practice&&p.hurt>1?'<p><b>傷が二つ。あと一回で倒れます。</b></p>':''
+const ayaui=()=>!practice&&p.hurt>=inochi()-1?'<p><b>傷が'+'〇一二三四'[p.hurt]+'つ。あと一回で倒れます。</b></p>':''
 function seals(f=[],n=3){return sealNames(n).map((s,i)=>f[i]?'<span class="stamp">'+s+'</span>':'<small>　'+s+' </small>').join('')}
-function prepare(){p.i++;Object.assign(p,{used:false,art:false,damaged:false,fudeHon:0,taore:null,oku:0,visited:false,phase:0,step:'story',fresh:spot[6]!==chapters[p.i][6]});db.unlocked=max(db.unlocked,p.i);save(true)}
+function prepare(){p.i++;Object.assign(p,{used:false,art:false,damaged:false,fudeHon:0,taore:null,visited:false,phase:0,step:'story',fresh:spot[6]!==chapters[p.i][6]});db.unlocked=max(db.unlocked,p.i);save(true)}
 function advanceChapter(){if(practice){title();return selectChapter()}if(p.i===15)return ending();prepare();startChapter()}
 function rock(){
  function leave(){go('rock');p.fresh=true;sashi=0;button(ui,'話をとばす',()=>sasu(9999),'','skip')}
@@ -6705,31 +6796,34 @@ function apprentice(){
 
 
 function complete(){
- let r={mode:p.mode,days:p.days,times:p.times,score:p.score,cores:p.cores,nasake:yurushi()}
+ let r={mode:p.mode,nan:p.nanMin??2,days:p.days,times:p.times,score:p.score,cores:p.cores,nasake:yurushi()}
  db.records.unshift(r);db.records.length=min(db.records.length,20);db.clear=true;db.run=null;p=null;save();azukeru();title();Sound.fire('final');card(r)
 }
-const modeText=m=>m==='hon'?'源蔵の旅':'達人の道',sum=r=>sec(r.times.reduce((a,b)=>a+b,0))
+const nanText=r=>r.nan===undefined?'':nanido[r.nan].na+'　',modeText=m=>m==='hon'?'源蔵の旅':'達人の道',sum=r=>sec(r.times.reduce((a,b)=>a+b,0))
 function records(){let a=paper('旅の記録',(!storageOK?'この端末には保存できません。':'')+(db.records.length?'':'一周すると記録の札が残ります。'),true)
- nav(a,[db.clear&&['達人の道',()=>choose('tatsujin'),'main'],['章を選ぶ',selectChapter],db.clear&&['弟子との出会い　もう一度見る',recall],['斬った相手帖',album],['全国の順位',()=>ranking('hon',records)],...db.records.map(r=>[modeText(r.mode)+'　'+r.days+'日　'+sum(r)+'秒',()=>card(r)]),['戻る',title]])}
+ nav(a,[db.clear&&['達人の道',()=>choose('tatsujin'),'main'],['章を選ぶ',selectChapter],db.clear&&['弟子との出会い　もう一度見る',recall],['斬った相手帖',album],['全国の順位',()=>ranking('hon',records)],...db.records.map(r=>[(r.mode==='hon'?nanText(r)||'源蔵の旅　':'達人　'+nanText(r))+r.days+'日　'+sum(r)+'秒',()=>card(r),'kirokufuda']),['戻る',title]])}
+// はじめての人はふつう、前から遊んでいる人は前と同じ難しいから
+const danMoto=()=>danOK(db.nan)?db.nan:db.clear||db.run||db.records.length?2:1
 function selectChapter(mode='hon'){const han=Object.entries(db.stamps).reduce((n,[k,f])=>n+(k.startsWith(mode)&&k!==mode+13?f.filter(Boolean).length:0),0)
  let a=paper('章を選ぶ','<p><b>判 '+han+'／45</b></p><small>判が三つ揃った章からは、果てなし斬りを始められます。旅の続きは残ります。ここでの記録は全国の順位に送りません。</small>',true)
- nav(a,[['戻る',records],db.clear&&[mode==='hon'?'達人の道に切替':'源蔵の旅に切替',()=>selectChapter(mode==='hon'?'tatsujin':'hon')]])
- for(let i=0;i<=db.unlocked;i++){let el=document.createElement('div');el.style.marginTop='10px';a.append(el);button(el,chapter(i)+'　'+chapters[i][0],()=>{practice=true;newrun(i,mode)});if(i===13)continue
+ nav(a,[['戻る',records],['難易度　'+nanido[danMoto()].na,()=>{const a=paper('難易度','',true);nanErabu(a,danMoto(),i=>{db.nan=i;save();selectChapter(mode)});nav(a,[['戻る',()=>selectChapter(mode)]])}],db.clear&&[mode==='hon'?'達人の道に切替':'源蔵の旅に切替',()=>selectChapter(mode==='hon'?'tatsujin':'hon')]])
+ for(let i=0;i<=db.unlocked;i++){let el=document.createElement('div');el.style.marginTop='10px';a.append(el);button(el,chapter(i)+'　'+chapters[i][0],()=>{practice=true;newrun(i,mode,danMoto())});if(i===13)continue
   const f=db.stamps[mode+i]||[],kin=f.filter(Boolean).length>2;el.insertAdjacentHTML('beforeend',seals(f,i));if(kin){el.className='kin';button(el,'ここから果てなし斬り',()=>spar('hate',hateMichi.indexOf(i)))}}}
 
+const okuri=new WeakSet
 function card(r){
- let a=paper(modeText(r.mode)+'　皆伝','<p>'+r.days+' 日　'+sum(r)+' 秒<br>'+r.score+' 点　芯 '+r.cores+' 回'+(r.nasake?'<br>見逃した相手 '+r.nasake+' 人':'')+'</p><p><small>勝った一太刀（秒）<br>'+r.times.map(sec).join(' ／ ')+'</small></p><input maxlength="10" placeholder="全国に載せる名前（10字まで）"><p></p>',true)
+ let a=paper(modeText(r.mode)+'　皆伝',(r.nan===undefined?'':'<p class="stamp">'+nanido[r.nan].na+'</p>')+'<p>'+r.days+' 日　'+sum(r)+' 秒<br>'+r.score+' 点　芯 '+r.cores+' 回'+(r.nasake?'<br>見逃した相手 '+r.nasake+' 人':'')+'</p><p><small>勝った一太刀（秒）<br>'+r.times.map(sec).join(' ／ ')+'</small></p><input maxlength="10" placeholder="全国に載せる名前（10字まで）"><p></p>',true)
  let b=a.querySelector('input'),msg=b.nextElementSibling
- nav(a,[[r.sent?'全国の順位を見る':'全国の順位に登録',async()=>{if(r.sent)return ranking(r.mode,records);if(r.times.some(v=>v<.08)){msg.textContent='0.08秒未満の記録は端末にのみ残ります。';return}if(!b.value.trim()){msg.textContent='名前を入れてください。';return}
- if(practice||!db.records.includes(r)||r.busy)return
- r.busy=true;msg.textContent='送っています…'
- try{let data=await postRank(r,b.value);if(!data.ok)throw Error();r.sent=true;delete r.busy;save();msg.textContent=data.rank?data.rank+'位です！':'登録しました。'}catch{msg.textContent=location.protocol==='file:'?'ファイルからは送れません。旅の記録は端末に残ります。':'通信できません。記録は端末に残ります。'}finally{delete r.busy}},'main'],r.mode==='hon'&&['達人の道へ',()=>choose('tatsujin')],['旅の記録',records],['題へ戻る',title]])}
+ nav(a,[[r.sent===2?'全国の順位を見る':'全国の順位に登録',async()=>{if(r.sent===2)return ranking(r.mode,records);if(r.times.some(v=>v<.1)){msg.textContent='0.1秒未満の記録は端末にのみ残ります。';return}if(!b.value.trim()){msg.textContent='名前を入れてください。';return}
+ if(practice||!db.records.includes(r)||okuri.has(r))return
+ okuri.add(r);msg.textContent='送っています…'
+ try{let data=await postRank(r,b.value);if(!data.ok)throw Error();r.sent=2;save();azukeru();msg.textContent=data.rank?data.rank+'位です！':'登録しました。'}catch(e){msg.textContent=location.protocol==='file:'&&!window.ISSEN_TAMESHI?'ファイルからは送れません。旅の記録は端末に残ります。':(e.message||'通信できません。')+'記録は端末に残ります。'}finally{okuri.delete(r)}},'main'],r.mode==='hon'&&['達人の道へ',()=>choose('tatsujin')],['旅の記録',records],['題へ戻る',title]])}
 async function postRank(r,name,test=false){
  if(practice)throw Error('章選び')
- const body={mode:r.mode,name:[...name.trim()].slice(0,10).join(''),days:r.days,times:r.times,score:r.score,han:'3'}
- if(test)body.tameshi=true
- if(!r.times.every(v=>v>=.08&&v<=3))throw Error('秒数')
- return (await fetch(K.url,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body),signal:AbortSignal.timeout(6000)})).json()
+ const body={mode:r.mode,nan:r.nan??2,name:[...name.trim()].slice(0,10).join(''),days:r.days,times:r.times,score:r.score}
+ if(test||window.ISSEN_TAMESHI)body.tameshi=true
+ if(!r.times.every(v=>v>=.1&&v<=3))throw Error('秒数')
+ return tanomu('tabi',body)
 }
 
 ;['haikei/title','haikei/yard'].forEach(img)
