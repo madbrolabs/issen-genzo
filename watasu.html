@@ -1,0 +1,11 @@
+<!doctype html><html lang="ja"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><meta name="color-scheme" content="dark"><title>一閃　源蔵旅日記</title><style>html{background:#10151c;padding-top:42vh;text-align:center;font:22px serif}a{color:#ffda86}</style><script id="watasu">((l,SAKI,atsumeru)=>{
+ const m=/^#([0-9a-f]{16})\/((?:en\/)?(?:\?lang=(?:en|ja))?)$/.exec(l.hash),u=SAKI+(m?m[2]+'#mawari='+m[1]+'&'+atsumeru():'')
+ l.replace(u)
+ setTimeout(()=>{const a=document.createElement('a');a.href=u;a.textContent=/en/.test(m?.[2]||navigator.language)?'Continue Your Journey':'旅の続きを開く';document.documentElement.append(a)},3000)
+})(location,'https://issen.kailab.co.jp/',()=>{
+ let d='kara',o,g;const K='issen.astra.3'
+ try{try{o=JSON.parse(localStorage.getItem(K)||'null')}catch{o=JSON.parse(localStorage.getItem(K+'.hikae')||'null')}
+  if(o&&(o.run||o.kagi||(o.records||[]).length||o.unlocked||o.hate)){if(o.run)delete o.run.snap;d='tabi='+btoa(unescape(encodeURIComponent(JSON.stringify(o)))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')}}catch{}
+ try{g=localStorage.getItem('issen.lang');if(g==='en'||g==='ja')d+='&go='+g}catch{}
+ return d
+})</script></html>
